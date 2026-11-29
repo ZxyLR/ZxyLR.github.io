@@ -4885,7 +4885,7 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
       local = clamp(local, 0.82 * s0, 1.2 * s0);
       total += len / local;
     }
-    return Math.abs(total - uniform) >= 3.5 ? total : uniform;
+    return Math.abs(total - uniform) >= 2.5 ? total : uniform;
   }
 
   function phaseCount(maps, axis, w, h, step) {
@@ -4952,6 +4952,73 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     return Math.abs(a.cols - b.cols) <= tolC && Math.abs(a.rows - b.rows) <= tolR;
   }
 
+  function reconcileAxisStep(sSmall, sBig, acSmall) {
+    for (const m of [2, 3]) {
+      if (Math.abs(sBig / sSmall - m) <= 0.06 * m) {
+        const pcBig = plainComb(acSmall, sBig);
+        const pcSmall = plainComb(acSmall, sSmall);
+        if (pcBig >= 0.55 * pcSmall && pcBig > 0) return refineStep(acSmall, sBig);
+      }
+    }
+    return sSmall;
+  }
+
+  // Port of autocorr.detect's cross-axis reconciliation and square-pair
+  // arbitration. The per-axis ACF sometimes keeps a strong rational alias
+  // (e.g. koi x picks 11.30 while the real lattice is 10.93); the other
+  // axis plus the runner-up candidate list is the cheapest way to break it.
+  function pairAcAxes(ax, ay) {
+    let sx = ax.step, sy = ay.step;
+    if (sx < sy) sx = reconcileAxisStep(sx, sy, ax.ac);
+    else if (sy < sx) sy = reconcileAxisStep(sy, sx, ay.ac);
+
+    if (Math.abs(Math.log(sx / sy)) > 0.08) {
+      const zx0 = Math.max(...ax.candidates.map(c => c.score || 0), 0);
+      const zy0 = Math.max(...ay.candidates.map(c => c.score || 0), 0);
+      let best = null, bestSum = 0;
+      for (const c1 of ax.candidates.slice(0, 6)) {
+        for (const c2 of ay.candidates.slice(0, 6)) {
+          if (Math.abs(Math.log(c1.step / c2.step)) > 0.08) continue;
+          if (c1.score < 0.6 * zx0 || c2.score < 0.6 * zy0) continue;
+          const sum = c1.score + c2.score;
+          if (sum > bestSum) { bestSum = sum; best = { sx: c1.step, sy: c2.step }; }
+        }
+      }
+      if (best && (Math.abs(Math.log(best.sx / sx)) > 1e-6 || Math.abs(Math.log(best.sy / sy)) > 1e-6)) {
+        sx = refineStep(ax.ac, best.sx);
+        sy = refineStep(ay.ac, best.sy);
+      }
+    }
+
+    if (Math.abs(Math.log(sx / sy)) > 0.05 && Math.abs(Math.log(sx / sy)) <= 0.13) {
+      const zx0 = Math.max(...ax.candidates.map(c => c.score || 0), 0);
+      const zy0 = Math.max(...ay.candidates.map(c => c.score || 0), 0);
+      const pull = (cands, z0, other) => {
+        let b = null;
+        for (const c of cands.slice(0, 6)) {
+          if (Math.abs(Math.log(c.step / other)) <= 0.08 && c.score >= 0.3 * z0 && (!b || c.score > b.score)) b = c;
+        }
+        return b;
+      };
+      const moveY = pull(ay.candidates, zy0, sx);
+      const moveX = pull(ax.candidates, zx0, sy);
+      if (moveY && zx0 + (moveY.score || 0) >= zy0 + (moveX ? moveX.score : -1e9)) {
+        const s = refineStep(ay.ac, moveY.step);
+        sy = Math.abs(Math.log(s / moveY.step)) < 0.04 ? s : moveY.step;
+      } else if (moveX) {
+        const s = refineStep(ax.ac, moveX.step);
+        sx = Math.abs(Math.log(s / moveX.step)) < 0.04 ? s : moveX.step;
+      }
+    }
+    return { sx, sy };
+  }
+
+  function roundEven(x) {
+    const f = Math.floor(x), frac = x - f;
+    if (Math.abs(frac - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+    return Math.round(x);
+  }
+
   function propose(ax, ay, mapsX, mapsY, w, h) {
     const cols = Math.max(1, Math.round(localCount(mapsX, 1, w, h, ax.step)));
     const rows = Math.max(1, Math.round(localCount(mapsY, 0, w, h, ay.step)));
@@ -5016,33 +5083,78 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     const mapsX = [[edgeMap(g, ds.w, ds.h, 1, 2), 1], [edgeMap(q, ds.w, ds.h, 1, 1), 0.7]];
     const mapsY = [[edgeMap(g, ds.w, ds.h, 0, 2), 1], [edgeMap(q, ds.w, ds.h, 0, 1), 0.7]];    const ax = axisEstimate(mapsX, 1, ds.w, ds.h);
     const ay = axisEstimate(mapsY, 0, ds.w, ds.h);
-    const ac = propose(ax, ay, mapsX, mapsY, ds.w, ds.h);
+    const paired = pairAcAxes(ax, ay);
+    const acCols = Math.max(1, Math.round(localCount(mapsX, 1, ds.w, ds.h, paired.sx)));
+    const acRows = Math.max(1, Math.round(localCount(mapsY, 0, ds.w, ds.h, paired.sy)));
+    const ac = {
+      cols: acCols, rows: acRows,
+      stepX: ds.w / acCols, stepY: ds.h / acRows,
+      score: Math.min(ax.candidates[0]?.score ?? 0, ay.candidates[0]?.score ?? 0),
+      step: paired.sx
+    };
     const rlAxes = runlengths(ds.data, ds.w, ds.h);
     let rl;
     if (rlAxes.x.step && rlAxes.y.step) {
-      const rlCols = Math.max(1, Math.round(localCount(mapsX, 1, ds.w, ds.h, rlAxes.x.step)));
-      const rlRows = Math.max(1, Math.round(localCount(mapsY, 0, ds.w, ds.h, rlAxes.y.step)));
+      // Reference runlengths returns integer counts from the integrated
+      // step. Applying localCount here as well double-counts drift.
+      const rlCols = Math.max(1, Math.round(ds.w / rlAxes.x.step));
+      const rlRows = Math.max(1, Math.round(ds.h / rlAxes.y.step));
       rl = {
         cols: rlCols, rows: rlRows,
         stepX: ds.w / rlCols, stepY: ds.h / rlRows,
-        score: Math.min(rlAxes.x.score ?? 0, rlAxes.y.score ?? 0)
+        score: Math.min(rlAxes.x.score ?? 0, rlAxes.y.score ?? 0),
+        step: rlAxes.x.step
       };
     } else {
       rl = { ...ac, score: 0 };
     }
-    const cols = Math.max(1, median([ac.cols, rl.cols]));
-    const rows = Math.max(1, median([ac.rows, rl.rows]));
-    const dc = Math.abs(ac.cols - rl.cols), dr = Math.abs(ac.rows - rl.rows);
-    const tolC1 = Math.max(1, Math.round(0.01 * Math.min(ac.cols, rl.cols)));
-    const tolR1 = Math.max(1, Math.round(0.01 * Math.min(ac.rows, rl.rows)));
-    const tolC4 = Math.max(3, Math.round(0.04 * Math.min(ac.cols, rl.cols)));
-    const tolR4 = Math.max(3, Math.round(0.04 * Math.min(ac.rows, rl.rows)));
+    let cols = Math.max(1, median([ac.cols, rl.cols]));
+    let rows = Math.max(1, median([ac.rows, rl.rows]));
     let consensus = 'median:ac+rl', confidence = 'low';
-    if (dc <= tolC1 && dr <= tolR1) {
-      consensus = 'fast:ac+rl';
+    const dc = Math.abs(ac.cols - rl.cols), dr = Math.abs(ac.rows - rl.rows);
+    if (sizeClose(ac, rl) && (rl.score ?? 0) >= 0.30) {
+      if (dc >= 2 || dr >= 2) {
+        // ACF and runlengths are both near the same lattice but disagree by
+        // more than rounding. The finer count over-splits clean cells, so
+        // take the coarser of the two when the boundary comb is strong.
+        cols = Math.max(1, Math.min(ac.cols, rl.cols));
+        rows = Math.max(1, Math.min(ac.rows, rl.rows));
+        consensus = 'fast:ac+rl(S,coarse)';
+      } else {
+        cols = Math.max(1, roundEven((ac.cols + rl.cols) / 2));
+        rows = Math.max(1, roundEven((ac.rows + rl.rows) / 2));
+        consensus = 'fast:ac+rl(S)';
+      }
       confidence = 'high';
-    } else if (dc <= tolC4 && dr <= tolR4) {
+    } else if ((rl.score ?? 0) < 0.30) {
+      // Weak boundary evidence: keep the reconciled ACF answer instead of
+      // averaging it with a noisy comb.
+      cols = ac.cols; rows = ac.rows;
+      consensus = 'ac:rl-weak';
+      confidence = 'low';
+    } else if ((ac.score ?? 0) >= 1.25 * (rl.score ?? 0)) {
+      // Strong ACF + weak comb disagreement: the banded ACF has the cleaner
+      // peak train, and averaging only pulls the count off by a cell.
+      cols = ac.cols; rows = ac.rows;
+      consensus = 'ac:acf-strong';
       confidence = 'medium';
+    } else {
+      const tolC4 = Math.max(3, Math.round(0.04 * Math.min(ac.cols, rl.cols)));
+      const tolR4 = Math.max(3, Math.round(0.04 * Math.min(ac.rows, rl.rows)));
+      confidence = (dc <= tolC4 && dr <= tolR4) ? 'medium' : 'low';
+    }
+    // Pseudo-pixel cells are near-square. If the two axes landed within a
+    // couple of percent but not close enough for the count mediation above,
+    // pool the steps to the harmonic mean (preserves cell count) and re-round.
+    // Larger disagreements are left alone: they usually mean one axis found
+    // a rational alias or a genuinely non-square source.
+    const outStepX = ds.w / cols, outStepY = ds.h / rows;
+    const axisRel = Math.abs(Math.log(outStepX / outStepY));
+    if (axisRel > 0.02 && axisRel <= 0.08) {
+      const s = 2 / (1 / outStepX + 1 / outStepY);
+      cols = Math.max(2, roundEven(ds.w / s));
+      rows = Math.max(2, roundEven(ds.h / s));
+      consensus += '+square';
     }
     return {
       stepX: width / cols, stepY: height / rows, cols, rows,

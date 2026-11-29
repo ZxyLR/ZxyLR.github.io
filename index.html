@@ -5233,6 +5233,12 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     // Larger disagreements are left alone: they usually mean one axis found
     // a rational alias or a genuinely non-square source.
     const outStepX = ds.w / cols, outStepY = ds.h / rows;
+    const cellAspect = outStepX / outStepY;
+    // Authored pixel art uses square (or near-square) cells. A wildly
+    // rectangular cell means one axis latched onto texture rather than a grid.
+    if (cellAspect < 0.7 || cellAspect > 1.43) {
+      return noLatticeResult(width, height, t0, { ac: +acScore.toFixed(3), rl: +rlScore.toFixed(3), aspect: +cellAspect.toFixed(2) });
+    }
     const contrast = cellContrast(ds.data, ds.w, ds.h, outStepX, outStepY);
     // JPEG blockiness and other compression artefacts can form a convincing
     // 8 px lattice while every cell still contains real detail. Genuine pixel

@@ -9036,7 +9036,8 @@ function scheduleStrokePreview(){
   else if(detectError)$('ptDetectHint').textContent=detectError;
   else if(active){
    const gridText=state.autoGrid.cols+' × '+state.autoGrid.rows;
-   $('ptDetectHint').textContent='检测到 '+gridText+' · '+confidenceText(state.autoGrid.confidence)+(state.autoGrid.consensus==='native:1px'?' · 原图已是像素网格':' · 可预览确认');
+   const cost=state.autoGrid.cost?(' · '+(state.autoGrid.cost/1000).toFixed(2)+' s'):'';
+   $('ptDetectHint').textContent='检测到 '+gridText+' · '+confidenceText(state.autoGrid.confidence)+cost+(state.autoGrid.consensus==='native:1px'?' · 原图已是像素网格':' · 可预览确认');
   }else if(state.detectResult&&state.detectResult.detected===false){
    $('ptDetectHint').textContent='没有找到成片的像素格子，已按普通图片处理并保留手动模式。';
   }else $('ptDetectHint').textContent='根据边界与周期估计原图的真实像素网格。';
@@ -9109,6 +9110,7 @@ function scheduleStrokePreview(){
  function use(image,name){
   state.source=image;state.name=name;state.region=fullRegion(image);
   state.autoGrid=null;state.detectResult=null;detectError='';
+  ++detectToken;detectBusy=false;stopGridWorker('图片已更换');
   showSource();
   if(studio.open)setTimeout(()=>{if(studio.open&&state.source===image)detectGrid(true)},40);
  }
@@ -9119,6 +9121,71 @@ function scheduleStrokePreview(){
    composeFrame(c,{...board,height:h},board.comparing);
    use(c,titleOf(board)+(board.sprite?' · 帧 '+(board.sprite.active+1):''));
   }catch(err){note('无法读取当前画布：'+err.message)}
+ }
+ // --- pixel grid detection worker -------------------------------------------
+ // The detector is a 50 KB pure-JS module with no DOM access, so it can run on
+ // a Blob worker. Detection takes 0.4–0.6 s on desktop and several seconds on
+ // phones; keeping it off the main thread means the preview paints immediately
+ // and the sliders stay responsive while the analysis runs.
+ let gridWorker=null,gridWorkerUrl=null,gridJobs=new Map(),gridJobId=0;
+ const gridWorkerEntry=function(event){
+  const job=event.data;
+  try{
+   const t=self.performance.now();
+   const src=job.data;
+   const bytes=src instanceof Uint8ClampedArray?src:new Uint8ClampedArray(src,job.offset||0,job.length||src.byteLength);
+   const result=self.ChromaGridDetect.detectGrid(bytes,job.w,job.h,job.options||{});
+   self.postMessage({id:job.id,ok:true,result,ms:Math.round(self.performance.now()-t)});
+  }catch(err){
+   self.postMessage({id:job.id,ok:false,error:String(err&&err.message||err)});
+  }
+ }.toString();
+ function stopGridWorker(reason){
+  if(gridWorker){try{gridWorker.terminate()}catch{}}
+  gridWorker=null;
+  if(gridWorkerUrl){try{URL.revokeObjectURL(gridWorkerUrl)}catch{}gridWorkerUrl=null}
+  if(gridJobs.size){const err=new Error(reason||'检测已取消');for(const job of gridJobs.values())job.reject(err);gridJobs.clear()}
+ }
+ function gridWorkerHandle(){
+  if(gridWorker)return gridWorker;
+  if(typeof Worker!=='function')return null;
+  const node=document.getElementById('chroma-grid-detect');
+  if(!node||!node.textContent)return null;
+  try{
+   gridWorkerUrl=URL.createObjectURL(new Blob([node.textContent,'\n;self.onmessage=',gridWorkerEntry],{type:'text/javascript'}));
+   const worker=new Worker(gridWorkerUrl);
+   worker.onmessage=event=>{
+    const msg=event.data||{},job=gridJobs.get(msg.id);
+    if(!job)return;
+    gridJobs.delete(msg.id);
+    if(msg.ok)job.resolve(msg);else job.reject(new Error(msg.error||'检测失败'));
+   };
+   worker.onerror=()=>{
+    const jobs=[...gridJobs.values()];gridJobs.clear();
+    stopGridWorker('检测线程异常');
+    for(const job of jobs)job.reject(new Error('检测线程异常'));
+   };
+   gridWorker=worker;
+  }catch(err){stopGridWorker();return null}
+  return gridWorker;
+ }
+ function detectGridAsync(data,w,h,options){
+  return new Promise((resolve,reject)=>{
+   // A newer image wins: drop whatever is still queued so the latest upload is
+   // never stuck behind stale work.
+   if(gridJobs.size)stopGridWorker('被新的检测取代');
+   const runInline=()=>{
+    const t=performance.now();
+    const result=window.ChromaGridDetect.detectGrid(data,w,h,options);
+    resolve({result,ms:Math.round(performance.now()-t),inline:true});
+   };
+   const worker=gridWorkerHandle();
+   if(!worker){try{runInline()}catch(err){reject(err)}return}
+   const id=++gridJobId;
+   gridJobs.set(id,{resolve:msg=>{resolve({result:msg.result,ms:msg.ms,inline:false})},reject});
+   try{worker.postMessage({id,w,h,options,data:data.buffer,offset:data.byteOffset,length:data.length},[data.buffer])}
+   catch(err){gridJobs.delete(id);try{runInline()}catch(e){reject(e)}}
+  });
  }
  function detectGrid(){
   if(!state.source||loading||!studio.open||detectBusy)return;
@@ -9133,35 +9200,35 @@ function scheduleStrokePreview(){
   }catch(err){
    detectBusy=false;detectError='无法读取图片：'+err.message;updateDetectUI();note('自动检测失败：'+err.message);return;
   }
-  setTimeout(()=>{
+  if(!window.ChromaGridDetect){detectBusy=false;detectError='检测组件未加载。';updateDetectUI();return}
+  const started=performance.now();
+  detectGridAsync(data,dw,dh,{maxSide:1600}).then(({result,ms})=>{
    if(token!==detectToken||!studio.open)return;
-   try{
-    const result=window.ChromaGridDetect.detectGrid(data,dw,dh,{maxSide:1600});
-    if(token!==detectToken)return;
-    if(result.detected===false){
-     state.autoGrid=null;state.detectResult=result;
-     if(state.block<=1){
-      // A fresh import inherits the 1 px block of an empty canvas. Without a
-      // detected grid that would show the photo untouched, so seed a gentle
-      // pixelation the user can still drag.
-      state.block=Math.max(2,Math.min(100,Math.round(Math.max(dw,dh)/160)));
-      $('ptBlock').value=state.block;
-     }
-     detectBusy=false;detectError='';updateDetectUI();scheduleResult();
-     note('没有找到成片的像素格子，已保留手动模式。');
-     return;
+   const cost=ms||Math.round(performance.now()-started);
+   if(result.detected===false){
+    state.autoGrid=null;state.detectResult=result;
+    if(state.block<=1){
+     // A fresh import inherits the 1 px block of an empty canvas. Without a
+     // detected grid that would show the photo untouched, so seed a gentle
+     // pixelation the user can still drag.
+     state.block=Math.max(2,Math.min(100,Math.round(Math.max(dw,dh)/160)));
+     $('ptBlock').value=state.block;
     }
-    const cols=Math.max(1,Math.round(result.cols)),rows=Math.max(1,Math.round(result.rows));
-    state.autoGrid={cols,rows,stepX:image.width/cols,stepY:image.height/rows,confidence:result.confidence||'low',consensus:result.consensus||''};
-    state.detectResult=result;
-    state.block=Math.max(1,Math.min(100,Math.round(state.autoGrid.stepX)));
-    $('ptBlock').value=state.block;
     detectBusy=false;detectError='';updateDetectUI();scheduleResult();
-    note('自动检测：'+cols+' × '+rows+' · '+confidenceText(state.autoGrid.confidence));
-   }catch(err){
-    detectBusy=false;detectError='检测失败：'+err.message;updateDetectUI();note('自动检测失败：'+err.message);
+    note('没有找到成片的像素格子，已保留手动模式。');
+    return;
    }
-  },24);
+   const cols=Math.max(1,Math.round(result.cols)),rows=Math.max(1,Math.round(result.rows));
+   state.autoGrid={cols,rows,stepX:image.width/cols,stepY:image.height/rows,confidence:result.confidence||'low',consensus:result.consensus||'',cost};
+   state.detectResult=result;
+   state.block=Math.max(1,Math.min(100,Math.round(state.autoGrid.stepX)));
+   $('ptBlock').value=state.block;
+   detectBusy=false;detectError='';updateDetectUI();scheduleResult();
+   note('自动检测：'+cols+' × '+rows+' · '+confidenceText(state.autoGrid.confidence));
+  },err=>{
+   if(token!==detectToken)return;
+   detectBusy=false;detectError='检测失败：'+err.message;updateDetectUI();note('自动检测失败：'+err.message);
+  });
  }
  async function loadFile(file){
   if(!file)return;
@@ -9272,7 +9339,7 @@ $('ptLaunch').onclick=()=>{
   syncPtTracks();
  };
  $('ptBack').onclick=()=>studio.close();
- studio.addEventListener('close',()=>{++sourceVersion;++detectToken;loading=false;detectBusy=false;cancelAnimationFrame(pending);pending=0;studio.classList.remove('ptDrag');$('ptLaunch').focus({preventScroll:true})});
+ studio.addEventListener('close',()=>{++sourceVersion;++detectToken;loading=false;detectBusy=false;stopGridWorker('工作台已关闭');cancelAnimationFrame(pending);pending=0;studio.classList.remove('ptDrag');$('ptLaunch').focus({preventScroll:true})});
  $('ptPick').onclick=$('ptEmpty').onclick=()=>$('ptFile').click();
  $('ptFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
  $('ptCurrent').onclick=current;

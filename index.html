@@ -2823,6 +2823,55 @@ footer .foot-meta .ico {
   border-color: var(--cc-hairline);
 }
 
+#ptStudio .ptDetectGroup {
+  gap: 9px;
+  background: color-mix(in srgb, var(--cc-coral-soft, #f7e9e2) 34%, var(--cc-clipping));
+}
+
+#ptStudio .ptDetectGroup .ptLabel output {
+  font: 10px/1.2 var(--cc-mono, ui-monospace, monospace);
+  letter-spacing: .02em;
+}
+
+#ptStudio .ptDetectGroup .ptRow {
+  align-items: center;
+}
+
+#ptStudio #ptDetect {
+  min-height: 34px;
+  padding-inline: 12px;
+}
+
+#ptStudio #ptDetectClear {
+  min-height: 34px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cc-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#ptStudio #ptDetectHint {
+  display: block;
+  color: var(--cc-ink-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+  min-height: 16px;
+}
+
+#ptStudio #ptDetectHint.is-strong {
+  color: var(--cc-ink);
+}
+
+#ptStudio .ptDetectGroup.is-detecting #ptDetect {
+  pointer-events: none;
+  opacity: .58;
+}
+
+#ptStudio .ptDetectGroup.is-detecting #ptDetectState {
+  color: var(--cc-coral, #b24e32);
+}
+
 /* ---------- Responsive: phone becomes a single column ---------- */
 @media (max-width: 780px) {
   body {
@@ -3862,6 +3911,9 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
    <div class="ptGroup"><h4>图像来源</h4><div class="ptRow"><button class="btn" id="ptPick">选择图片</button><button class="btn" id="ptCurrent">读取当前画布</button></div>
     <input id="ptFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,.bmp" hidden>
     <small>也可拖入图片，最大 30 MB。GIF 将打开精灵序列编辑器。</small></div>
+   <div class="ptGroup ptDetectGroup"><div class="ptLabel"><span>像素格子</span><output id="ptDetectState">手动</output></div>
+    <div class="ptRow"><button class="btn" id="ptDetect">自动检测格子</button><button class="btn" id="ptDetectClear" hidden>改回手动</button></div>
+    <small id="ptDetectHint" aria-live="polite">根据边界与周期估计原图的真实像素网格。</small></div>
    <div class="ptGroup"><label class="ptLabel" for="ptBlock">像素块大小 <output id="ptBlockVal"></output></label><input type="range" id="ptBlock" min="1" max="100" value="8">
     <output id="ptGridSize"></output>
     <label class="ptLabel" for="ptLimit">最大颜色数 <output id="ptLimitVal"></output></label><input type="range" id="ptLimit" min="2" max="256" value="256"></div>
@@ -3937,6 +3989,1075 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 <dialog id="projectDialog" aria-labelledby="projectTitle" aria-describedby="projectNotice"><div class="dialog-head"><h2 id="projectTitle">导入项目</h2></div><p id="projectFileName"></p><p id="projectNotice" role="status"></p><div class="project-dialog-actions"><button type="button" id="cancelProject" class="btn" autofocus>取消</button><button type="button" id="confirmProject" class="btn primary" disabled>打开项目</button></div></dialog><dialog id="shareDialog" aria-labelledby="shareTitle"><div class="dialog-head"><h2 id="shareTitle">分享工作台</h2></div><p class="share-hint">链接包含当前全部工作台、图层和图片；对方打开后即可恢复。</p><textarea id="shareLink" readonly spellcheck="false" aria-label="分享链接"></textarea><p id="shareNote" role="status"></p><div class="project-dialog-actions"><button type="button" id="shareCopy" class="btn">复制链接</button><button type="button" id="shareClose" class="btn primary" autofocus>完成</button></div></dialog>
 <dialog id="workflowDialog" aria-labelledby="workflowTitle" aria-describedby="workflowNotice"><form id="workflowForm"><div class="dialog-head"><h2 id="workflowTitle"></h2></div><p id="workflowNotice" role="status"></p><div id="workflowChoices"></div><div class="stripe-foot"><button type="button" class="btn" id="workflowCancel" autofocus>取消</button><button type="submit" class="btn primary" id="workflowConfirm"></button></div></form></dialog><dialog id="stripeDialog" aria-labelledby="stripeDialogTitle"><form id="stripeForm"><div class="dialog-head"><h2 id="stripeDialogTitle">保存效果预设</h2></div><label for="stripeName">预设名称</label><input id="stripeName" required maxlength="80"><div class="stripe-foot"><button class="btn" type="button" id="stripeCancel">取消</button><button class="btn primary" type="submit">保存预设</button></div></form></dialog><dialog id="createDialog"><form id="createForm"><div class="dialog-head"><h2>新建工作台</h2><button type="button" id="cancelCreate" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div class="size-pair"><label for="newW">宽度<span><input id="newW" type="number" min="16" max="4096" step="16" value="32" required> px</span></label><label for="newH">高度<span><input id="newH" type="number" min="16" max="4096" step="16" value="32" required> px</span></label></div><p class="size-tip">每边 16–4096 px，以 16 px 为步长。</p><button type="submit" class="btn primary">创建工作台</button></form></dialog>
 <dialog id="exportDialog"><form id="exportForm"><div class="dialog-head"><h2>导出图片</h2><button class="icon" id="cancelExport" type="button" aria-label="关闭"><i data-i="x"></i></button></div><label for="format">文件格式</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select><div class="size-pair"><label for="outW">宽度<span><input id="outW" type="number" min="16" max="4096" step="1" value="32" required> px</span></label><label for="outH">高度<span><input id="outH" type="number" min="16" max="4096" step="1" value="32" required> px</span></label></div><div class="size-presets" role="group" aria-label="常用画幅"><button type="button" class="size-chip" data-ratio="1:1">1:1</button><button type="button" class="size-chip" data-ratio="16:9">16:9</button><button type="button" class="size-chip" data-ratio="9:16">9:16</button><button type="button" class="size-chip" data-ratio="4:5">4:5</button><label class="size-lock"><input type="checkbox" id="lockRatio">锁比例</label></div><p class="size-tip">每边 16–4096 px；可选常用画幅或锁定比例。</p><p id="exportSize"></p><button type="submit" id="save" class="btn primary"><i data-i="download"></i>下载图片</button></form></dialog>
+<script id="chroma-grid-detect" data-license="MIT · Retro-Diffusion/pixel-art-fixer · Copyright (c) 2026 Astropulse, LLC">
+/* Chroma pixel-grid detector.
+ *
+ * Adapted from the detection layer of Retro-Diffusion/pixel-art-fixer.
+ * Copyright (c) 2026 Astropulse, LLC. MIT License.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ *
+ * The port keeps the phase-invariant, consensus-first structure:
+ *   - banded autocorrelation + comb-minus-anticomb
+ *   - multi-lag boundary-run soft-GCD combs
+ *   - drift-aware local cell counting
+ *   - native 1px-grid guard
+ *
+ * It intentionally stops before reconstruction. Chroma already owns the
+ * downscale, palette and export stages.
+ */
+(function (root) {
+  'use strict';
+
+  const MAX_SIDE = 1600;
+  const MIN_STEP = 2.0;
+  const MAX_STEP = 24.0;
+  const STEP = 0.02;
+  const MAX_LAG = 4;
+  const COHERENCE = 7;
+  const AGREE = 0.02;
+  const SMALLEST_QUALIFIED = 0.78;
+
+  const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+
+  function nextPow2(n) {
+    let p = 1;
+    while (p < n) p <<= 1;
+    return p;
+  }
+
+  function fft(re, im, inverse) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = (inverse ? 2 : -2) * Math.PI / len;
+      const wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        const half = len >> 1;
+        for (let j = 0; j < half; j++) {
+          const ar = re[i + j], ai = im[i + j];
+          const br = re[i + j + half] * cr - im[i + j + half] * ci;
+          const bi = re[i + j + half] * ci + im[i + j + half] * cr;
+          re[i + j] = ar + br; im[i + j] = ai + bi;
+          re[i + j + half] = ar - br; im[i + j + half] = ai - bi;
+          const tr = cr * wr - ci * wi;
+          ci = cr * wi + ci * wr; cr = tr;
+        }
+      }
+    }
+    if (inverse) {
+      for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+    }
+  }
+
+  function resizeRGBA(data, w, h, maxSide) {
+    const scale = Math.min(1, maxSide / Math.max(w, h));
+    if (scale >= 0.9999) return { data, w, h, sx: 1, sy: 1, scale: 1 };
+    const dw = Math.max(16, Math.round(w * scale));
+    const dh = Math.max(16, Math.round(h * scale));
+    const out = new Uint8ClampedArray(dw * dh * 4);
+    for (let y = 0; y < dh; y++) {
+      const y0 = Math.floor(y * h / dh), y1 = Math.max(y0 + 1, Math.floor((y + 1) * h / dh));
+      for (let x = 0; x < dw; x++) {
+        const x0 = Math.floor(x * w / dw), x1 = Math.max(x0 + 1, Math.floor((x + 1) * w / dw));
+        let r = 0, g = 0, b = 0, a = 0, n = 0;
+        for (let yy = y0; yy < y1; yy++) {
+          const row = yy * w * 4;
+          for (let xx = x0; xx < x1; xx++) {
+            const p = row + xx * 4;
+            r += data[p]; g += data[p + 1]; b += data[p + 2]; a += data[p + 3]; n++;
+          }
+        }
+        const q = (y * dw + x) * 4;
+        out[q] = r / n; out[q + 1] = g / n; out[q + 2] = b / n; out[q + 3] = a / n;
+      }
+    }
+    return { data: out, w: dw, h: dh, sx: w / dw, sy: h / dh, scale };
+  }
+
+  function grayOf(data, w, h) {
+    const g = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < g.length; i++, p += 4) {
+      const a = data[p + 3] / 255;
+      g[i] = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) * a + 127.5 * (1 - a);
+    }
+    return g;
+  }
+
+  function median3(g, w, h) {
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    const med3 = (a, b, c) => (a < b ? (b < c ? b : (a < c ? c : a)) : (a < c ? a : (b < c ? c : b)));
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        tmp[row + x] = med3(x ? g[row + x - 1] : g[row + x], g[row + x], x + 1 < w ? g[row + x + 1] : g[row + x]);
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        out[row + x] = med3(y ? tmp[row - w + x] : tmp[row + x], tmp[row + x], y + 1 < h ? tmp[row + w + x] : tmp[row + x]);
+      }
+    }
+    return out;
+  }
+
+  function quantize(g) {
+    const q = new Float32Array(g.length);
+    for (let i = 0; i < g.length; i++) q[i] = Math.round(g[i] / 12) * 12;
+    return q;
+  }
+
+  function edgeMap(g, w, h, axis, order) {
+    const out = new Float32Array(w * h);
+    if (axis === 1) {
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          if (order === 1) {
+            if (x + 1 < w) out[row + x] = Math.abs(g[row + x + 1] - g[row + x]);
+          } else if (x > 0 && x + 1 < w) {
+            out[row + x] = Math.abs(g[row + x + 1] - 2 * g[row + x] + g[row + x - 1]);
+          }
+        }
+      }
+    } else {
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          if (order === 1) {
+            if (y + 1 < h) out[row + x] = Math.abs(g[row + w + x] - g[row + x]);
+          } else if (y > 0 && y + 1 < h) {
+            out[row + x] = Math.abs(g[row + w + x] - 2 * g[row + x] + g[row - w + x]);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function bandProfiles(feat, w, h, axis, band) {
+    const lines = axis === 1 ? h : w;
+    const extent = axis === 1 ? w : h;
+    const nb = Math.max(1, Math.floor(lines / Math.max(1, band)));
+    const profiles = [];
+    for (let b = 0; b < nb; b++) profiles.push(new Float64Array(extent));
+    for (let line = 0; line < nb * Math.max(1, band); line++) {
+      const b = Math.min(nb - 1, Math.floor(line / Math.max(1, band)));
+      if (axis === 1) {
+        const row = line * w;
+        for (let i = 0; i < extent; i++) profiles[b][i] += feat[row + i];
+      } else {
+        for (let i = 0; i < extent; i++) profiles[b][i] += feat[i * w + line];
+      }
+    }
+    return profiles;
+  }
+
+  function bandAcf(profiles, n) {
+    const ac = new Float64Array(n);
+    const nfft = nextPow2(Math.max(2, n * 2));
+    for (const prof of profiles) {
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += prof[i];
+      mean /= Math.max(1, n);
+      const re = new Float64Array(nfft), im = new Float64Array(nfft);
+      for (let i = 0; i < n; i++) re[i] = prof[i] - mean;
+      fft(re, im, false);
+      for (let i = 0; i < nfft; i++) {
+        const p = re[i] * re[i] + im[i] * im[i];
+        re[i] = p; im[i] = 0;
+      }
+      fft(re, im, true);
+      const a0 = Math.max(1e-12, re[0]);
+      for (let l = 0; l < n; l++) ac[l] += re[l] / a0;
+    }
+    const nb = Math.max(1, profiles.length);
+    const lags = new Float64Array(n);
+    for (let l = 0; l < n; l++) lags[l] = 1;
+    for (let l = 0; l < n; l++) {
+      ac[l] = ac[l] / nb * (n / Math.max(1, n - l));
+      if (l === 0) ac[0] = 1;
+    }
+    const a0 = Math.max(1e-12, ac[0]);
+    for (let l = 0; l < n; l++) ac[l] /= a0;
+    return ac;
+  }
+
+  function interp(arr, pos) {
+    if (!(pos >= 0) || pos >= arr.length - 1) {
+      const i = clamp(Math.floor(pos), 0, arr.length - 1);
+      return arr[i] || 0;
+    }
+    const i = Math.floor(pos), f = pos - i;
+    return arr[i] * (1 - f) + arr[i + 1] * f;
+  }
+
+  function combScore(ac, s, kMax = 24, k0 = 12) {
+    const K = Math.min(kMax, Math.floor((ac.length - 2) / s));
+    if (K < 2) return -1;
+    let sum = 0, wsum = 0;
+    for (let k = 1; k <= K; k++) {
+      const w = Math.exp(-(k - 1) / k0);
+      const pk = interp(ac, k * s);
+      const tr = 0.5 * (interp(ac, (k - 0.5) * s) + interp(ac, (k + 0.5) * s));
+      sum += w * (pk - tr); wsum += w;
+    }
+    return sum / wsum;
+  }
+
+  function combScores(ac, steps, kMax = 24, k0 = 12) {
+    const out = new Float64Array(steps.length).fill(-1);
+    for (let i = 0; i < steps.length; i++) out[i] = combScore(ac, steps[i], kMax, k0);
+    return out;
+  }
+
+  function plainComb(ac, s, kMax = 16, k0 = 8) {
+    const K = Math.min(kMax, Math.floor((ac.length - 2) / s));
+    if (K < 1) return 0;
+    let sum = 0, wsum = 0;
+    for (let k = 1; k <= K; k++) {
+      const w = Math.exp(-(k - 1) / k0);
+      sum += w * interp(ac, k * s); wsum += w;
+    }
+    return sum / wsum;
+  }
+
+  function trainQuality(ac, s0, kMax = 20) {
+    const n = ac.length;
+    const K = Math.min(kMax, Math.floor((n - 3) / s0));
+    if (K < 2) return 0;
+    const res = [];
+    let mass = 0, total = 0;
+    for (let k = 1; k <= K; k++) {
+      const c0 = k * s0;
+      const r = Math.max(2, Math.floor(0.35 * s0));
+      const lo = Math.max(1, Math.floor(c0 - r));
+      const hi = Math.min(n - 2, Math.ceil(c0 + r));
+      if (hi <= lo) continue;
+      total++;
+      let best = lo, bv = ac[lo];
+      for (let i = lo + 1; i <= hi; i++) if (ac[i] > bv) { bv = ac[i]; best = i; }
+      if (best <= lo || best >= hi || bv <= 0) continue;
+      const d = (ac[best - 1] - ac[best + 1]) / (2 * (ac[best - 1] - 2 * ac[best] + ac[best + 1]) + 1e-12);
+      const p = best + clamp(d, -1, 1);
+      res.push((p - c0) / s0);
+      mass += bv;
+    }
+    if (!res.length || !total) return 0;
+    let rms = 0;
+    for (const v of res) rms += v * v;
+    rms = Math.sqrt(rms / res.length);
+    return (mass / total) * Math.exp(-4 * rms);
+  }
+
+  function refineStep(ac, s0, kMax = 24) {
+    const n = ac.length;
+    const K = Math.min(kMax, Math.floor((n - 3) / s0));
+    if (K < 2) return s0;
+    const pos = [], ks = [], wts = [];
+    for (let k = 1; k <= K; k++) {
+      const c0 = k * s0;
+      const r = Math.max(2, Math.floor(0.3 * s0));
+      const lo = Math.max(1, Math.floor(c0 - r));
+      const hi = Math.min(n - 2, Math.ceil(c0 + r));
+      if (hi <= lo) continue;
+      let best = lo, bv = ac[lo];
+      for (let i = lo + 1; i <= hi; i++) if (ac[i] > bv) { bv = ac[i]; best = i; }
+      if (best <= lo || best >= hi) continue;
+      const den = ac[best - 1] - 2 * ac[best] + ac[best + 1];
+      const d = den ? (ac[best - 1] - ac[best + 1]) / (2 * den) : 0;
+      pos.push(best + clamp(d, -1, 1)); ks.push(k); wts.push(Math.max(ac[best], 1e-6));
+    }
+    if (pos.length < 2) return s0;
+    let s = s0;
+    for (let it = 0; it < 3; it++) {
+      let num = 0, den = 0;
+      const tol = Math.max(0.3 * s0, 1.5);
+      for (let i = 0; i < pos.length; i++) {
+        if (Math.abs(pos[i] - ks[i] * s) <= tol) {
+          num += wts[i] * pos[i] * ks[i];
+          den += wts[i] * ks[i] * ks[i];
+        }
+      }
+      if (!den) break;
+      s = num / den;
+    }
+    return (s >= 0.8 * s0 && s <= 1.25 * s0) ? s : s0;
+  }
+
+  function stepGrid(extent) {
+    const max = Math.min(MAX_STEP, extent / 4);
+    const steps = [];
+    for (let s = MIN_STEP; s < max; s += STEP) steps.push(s);
+    return steps;
+  }
+
+  function peakCandidates(score, n) {
+    const peaks = [];
+    for (let i = 1; i < n - 1; i++) {
+      if (score[i] > score[i - 1] && score[i] >= score[i + 1]) peaks.push(i);
+    }
+    peaks.sort((a, b) => score[b] - score[a]);
+    return peaks;
+  }
+
+  function axisEstimate(maps, axis, w, h) {
+    const extent = axis === 1 ? w : h;
+    const steps = stepGrid(extent);
+    if (steps.length < 2) return { step: 4, candidates: [], ac: new Float64Array(Math.max(2, extent)) };
+    const raw = new Float64Array(steps.length), acSum = new Float64Array(extent);
+    const bandSizes = [12, 24, extent === (axis === 1 ? h : w) ? 0 : 0];
+    const lines = axis === 1 ? h : w;
+    const bands = [];
+    for (const b of [12, 24, lines]) {
+      if (b >= lines) bands.push({ band: lines, weight: 1 });
+      else if (b >= 2) bands.push({ band: b, weight: b === 12 ? 0.5 : 1 });
+    }
+    for (const [feat, wgt] of maps) {
+      for (const { band, weight } of bands) {
+        const profiles = bandProfiles(feat, w, h, axis, band);
+        const ac = bandAcf(profiles, extent);
+        for (let i = 0; i < extent; i++) acSum[i] += wgt * weight * ac[i];
+        const sc = combScores(ac, steps);
+        for (let i = 0; i < steps.length; i++) raw[i] += wgt * weight * sc[i];
+      }
+    }
+    // cepstrum vote from the primary (curvature) map
+    try {
+      const profiles = bandProfiles(maps[0][0], w, h, axis, 24);
+      const c = bandCepstrum(profiles, extent);
+      let maxRaw = 0;
+      for (const v of raw) if (v > maxRaw) maxRaw = v;
+      for (let i = 0; i < steps.length; i++) {
+        const cz = Math.max(0, cepstrumScore(c, steps[i]));
+        raw[i] += 0.1 * cz * Math.max(0, raw[i]) / Math.max(maxRaw, 1e-9);
+      }
+    } catch {}
+    // subharmonic suppression, selection-only
+    const sel = new Float64Array(steps.length);
+    for (let i = 0; i < steps.length; i++) {
+      let pen = 0;
+      for (let m = 2; m <= 5; m++) {
+        const sub = steps[i] / m;
+        if (sub >= steps[0]) {
+          const pos = (sub - steps[0]) / STEP;
+          const v = interp(raw, clamp(pos, 0, raw.length - 1));
+          if (v > pen) pen = v;
+        }
+      }
+      sel[i] = raw[i] - 0.5 * Math.max(0, pen);
+    }
+    const peaks = peakCandidates(sel, sel.length).slice(0, 8);
+    if (!peaks.length) {
+      let best = 0; for (let i = 1; i < sel.length; i++) if (sel[i] > sel[best]) best = i;
+      peaks.push(best);
+    }
+    const cands = peaks.map(i => {
+      let d = 0;
+      if (i > 0 && i + 1 < raw.length) {
+        const den = raw[i - 1] - 2 * raw[i] + raw[i + 1];
+        if (Math.abs(den) > 1e-12) d = clamp(0.5 * (raw[i - 1] - raw[i + 1]) / den, -1, 1);
+      }
+      return { step: refineStep(acSum, steps[i] + d * STEP), score: sel[i] };
+    });
+    // rational-alias disambiguation
+    if (cands.length >= 2 && cands[1].score >= 0.85 * cands[0].score) {
+      const top = cands.filter(c => c.score >= 0.85 * cands[0].score).slice(0, 3);
+      let best = 0, bestQ = -1;
+      for (let i = 0; i < top.length; i++) {
+        const q = trainQuality(acSum, top[i].step);
+        const z = top[i].score * (0.1 + q);
+        if (z > bestQ) { bestQ = z; best = i; }
+      }
+      if (best) {
+        const chosen = top[best];
+        cands.splice(0, cands.length, chosen, ...cands.filter(c => c !== chosen));
+      }
+    }
+    return { step: cands[0].step, candidates: cands, ac: acSum };
+  }
+
+  function bandCepstrum(profiles, n) {
+    const nfft = nextPow2(Math.max(2, n * 2));
+    const logp = new Float64Array(nfft);
+    for (const prof of profiles) {
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += prof[i];
+      mean /= Math.max(1, n);
+      const re = new Float64Array(nfft), im = new Float64Array(nfft);
+      for (let i = 0; i < n; i++) re[i] = prof[i] - mean;
+      fft(re, im, false);
+      for (let i = 0; i < nfft; i++) logp[i] += Math.log(re[i] * re[i] + im[i] * im[i] + 1e-6);
+    }
+    const c = new Float64Array(Math.max(1, n >> 1));
+    const re = new Float64Array(nfft), im = new Float64Array(nfft);
+    for (let i = 0; i < nfft; i++) { re[i] = logp[i] / Math.max(1, profiles.length); im[i] = 0; }
+    fft(re, im, true);
+    let mean = 0;
+    for (let i = 0; i < c.length; i++) { c[i] = re[i]; mean += c[i]; }
+    mean /= Math.max(1, c.length);
+    const tmp = c.slice().sort((a, b) => a - b);
+    const med = tmp[Math.floor(tmp.length / 2)] || 0;
+    let std = 0;
+    for (let i = 0; i < c.length; i++) { c[i] -= med; std += c[i] * c[i]; }
+    std = Math.sqrt(std / Math.max(1, c.length)) + 1e-12;
+    for (let i = 0; i < c.length; i++) c[i] /= std;
+    return c;
+  }
+
+  function cepstrumScore(c, s) {
+    const K = Math.min(6, Math.floor((c.length - 2) / s));
+    if (K < 1) return 0;
+    let sum = 0, wsum = 0;
+    for (let k = 1; k <= K; k++) {
+      const w = Math.exp(-(k - 1) / 3);
+      sum += w * interp(c, k * s); wsum += w;
+    }
+    return sum / wsum;
+  }
+
+  function percentile95(values, max = 255) {
+    const hist = new Uint32Array(256);
+    let total = 0;
+    for (const v of values) {
+      if (v > 0) { hist[Math.min(255, Math.floor(v))]++; total++; }
+    }
+    if (!total) return 0;
+    let acc = 0;
+    const target = total * 0.95;
+    for (let i = 0; i < 256; i++) {
+      acc += hist[i];
+      if (acc >= target) return i + 0.5;
+    }
+    return 255;
+  }
+
+  function boundaryRows(data, w, h, axis) {
+    const lines = axis === 1 ? h : w;
+    const extent = axis === 1 ? w : h;
+    if (extent < 4) return [];
+    const diffW = extent - 1;
+    const diff = new Float32Array(diffW * lines);
+    if (axis === 1) {
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w - 1; x++) {
+          const i = (row + x) * 4, j = i + 4;
+          diff[y * diffW + x] = (Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2]) + Math.abs(data[i + 3] - data[j + 3]) * 0.5) / 4;
+        }
+      }
+    } else {
+      for (let y = 0; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const i = (row + x) * 4, j = i + w * 4;
+          diff[x * diffW + y] = (Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2]) + Math.abs(data[i + 3] - data[j + 3]) * 0.5) / 4;
+        }
+      }
+    }
+    // perpendicular coherence: 1x7 / 7x1 box average
+    const smooth = new Float32Array(diff.length);
+    const radius = 3;
+    if (axis === 1) {
+      for (let x = 0; x < diffW; x++) {
+        let sum = 0;
+        for (let y = 0; y <= Math.min(h - 1, radius); y++) sum += diff[y * diffW + x];
+        for (let y = 0; y < h; y++) {
+          smooth[y * diffW + x] = sum / Math.min(h, radius * 2 + 1);
+          if (y + radius + 1 < h) sum += diff[(y + radius + 1) * diffW + x];
+          if (y - radius >= 0) sum -= diff[(y - radius) * diffW + x];
+        }
+      }
+    } else {
+      for (let y = 0; y < diffW; y++) {
+        let sum = 0;
+        for (let x = 0; x <= Math.min(w - 1, radius); x++) sum += diff[x * diffW + y];
+        for (let x = 0; x < w; x++) {
+          smooth[x * diffW + y] = sum / Math.min(w, radius * 2 + 1);
+          if (x + radius + 1 < w) sum += diff[(x + radius + 1) * diffW + y];
+          if (x - radius >= 0) sum -= diff[(x - radius) * diffW + y];
+        }
+      }
+    }
+    const p95 = percentile95(smooth);
+    const threshold = Math.max(20, 0.10 * p95);
+    const rows = [];
+    if (axis === 1) {
+      for (let y = 0; y < h; y++) {
+        const positions = [];
+        for (let x = 0; x < diffW; x++) {
+          const v = smooth[y * diffW + x];
+          if (v <= threshold) continue;
+          const l = x ? smooth[y * diffW + x - 1] : 0;
+          const r = x + 1 < diffW ? smooth[y * diffW + x + 1] : 0;
+          if (v > l && v >= r) {
+            const den = l - 2 * v + r;
+            const off = Math.abs(den) > 1e-6 ? 0.5 * (l - r) / den : 0;
+            positions.push(x + clamp(off, -0.5, 0.5));
+          }
+        }
+        if (positions.length >= 2) rows.push(positions);
+      }
+    } else {
+      for (let x = 0; x < w; x++) {
+        const positions = [];
+        for (let y = 0; y < diffW; y++) {
+          const v = smooth[x * diffW + y];
+          if (v <= threshold) continue;
+          const l = y ? smooth[x * diffW + y - 1] : 0;
+          const r = y + 1 < diffW ? smooth[x * diffW + y + 1] : 0;
+          if (v > l && v >= r) {
+            const den = l - 2 * v + r;
+            const off = Math.abs(den) > 1e-6 ? 0.5 * (l - r) / den : 0;
+            positions.push(y + clamp(off, -0.5, 0.5));
+          }
+        }
+        if (positions.length >= 2) rows.push(positions);
+      }
+    }
+    return rows;
+  }
+
+  function lagRuns(rows, maxLag = MAX_LAG) {
+    const runs = [];
+    for (const pos of rows) {
+      for (let lag = 1; lag <= maxLag && lag < pos.length; lag++) {
+        for (let i = 0; i + lag < pos.length; i++) {
+          const d = pos[i + lag] - pos[i];
+          if (d >= 2 && d <= 64) runs.push(d);
+        }
+      }
+    }
+    return runs;
+  }
+
+  function runHistogram(runs, bin = 0.25, max = 64) {
+    const nb = Math.floor(max / bin) + 1;
+    const hist = new Float64Array(nb);
+    for (const r of runs) hist[Math.min(nb - 1, Math.floor(r / bin))]++;
+    const centers = new Float64Array(nb);
+    for (let i = 0; i < nb; i++) centers[i] = (i + 0.5) * bin;
+    return { hist, centers, total: runs.length };
+  }
+
+  function runComb(runs, s) {
+    const { hist, centers, total } = runHistogram(runs);
+    if (!total) return 0;
+    let sum = 0;
+    for (let i = 0; i < centers.length; i++) sum += hist[i] * Math.cos(2 * Math.PI * centers[i] / s);
+    return sum / total;
+  }
+
+  function runCombGrid(runs, steps) {
+    const { hist, centers, total } = runHistogram(runs);
+    const out = new Float64Array(steps.length);
+    if (!total) return out;
+    for (let j = 0; j < steps.length; j++) {
+      let sum = 0;
+      for (let i = 0; i < centers.length; i++) {
+        if (hist[i]) sum += hist[i] * Math.cos(2 * Math.PI * centers[i] / steps[j]);
+      }
+      out[j] = sum / total;
+    }
+    return out;
+  }
+
+  function refineRuns(runs, s) {
+    if (!runs.length) return s;
+    const hist = runHistogram(runs, 0.05);
+    let best = s, bestV = -Infinity;
+    for (let f = 0.94 * s; f <= 1.06 * s; f += 0.002) {
+      let sum = 0;
+      for (let i = 0; i < hist.centers.length; i++) {
+        if (!hist.hist[i]) continue;
+        const k = hist.centers[i] / s;
+        sum += hist.hist[i] * k * Math.cos(2 * Math.PI * hist.centers[i] / f);
+      }
+      if (sum > bestV) { bestV = sum; best = f; }
+    }
+    for (let it = 0; it < 2; it++) {
+      let num = 0, den = 0;
+      for (const r of runs) {
+        const k = Math.round(r / best);
+        if (k < 1) continue;
+        const res = Math.abs(r - k * best);
+        const w = clamp(1 - res / (0.30 * best), 0, 1) * k;
+        num += w * k * r; den += w * k * k;
+      }
+      if (!den) break;
+      best = num / den;
+    }
+    return best;
+  }
+
+  function tilePeak(runs, s0) {
+    if (runs.length < 350) return null;
+    const hist = runHistogram(runs, 0.05);
+    let bestI = -1, bestV = 0.12;
+    const count = Math.floor((1.13 * s0 - 0.87 * s0) / 0.005);
+    for (let i = 0; i <= count; i++) {
+      const s = 0.87 * s0 + i * 0.005;
+      if (s > 1.13 * s0) break;
+      let sum = 0;
+      for (let j = 0; j < hist.centers.length; j++) {
+        if (hist.hist[j]) sum += hist.hist[j] * Math.cos(2 * Math.PI * hist.centers[j] / s);
+      }
+      sum /= hist.total || 1;
+      if (sum > bestV) { bestV = sum; bestI = i; }
+    }
+    if (bestI <= 0 || bestI >= count) return null;
+    return 0.87 * s0 + bestI * 0.005;
+  }
+
+  function integrateStep(rows, nPerp, nScan, s0) {
+    if (!s0 || rows.length < 2) return s0;
+    const inv = [];
+    for (const [tp, tsc] of [[3, 3], [5, 5], [1, 8]]) {
+      const ye = [], xe = [];
+      for (let i = 0; i <= tp; i++) ye.push(i * nPerp / tp);
+      for (let j = 0; j <= tsc; j++) xe.push(j * nScan / tsc);
+      for (let i = 0; i < tp; i++) {
+        for (let j = 0; j < tsc; j++) {
+          const localRows = [];
+          for (let line = 0; line < rows.length; line++) {
+            if (line < ye[i] || line >= ye[i + 1]) continue;
+            const row = rows[line];
+            const kept = [];
+            for (const p of row) if (p >= xe[j] && p < xe[j + 1]) kept.push(p);
+            if (kept.length >= 2) localRows.push(kept);
+          }
+          if (localRows.length < 2) continue;
+          const runs = lagRuns(localRows);
+          const s = tilePeak(runs, s0);
+          if (s != null) inv.push(1 / s);
+        }
+      }
+    }
+    if (!inv.length) return s0;
+    let sum = 0;
+    for (const v of inv) sum += v;
+    return inv.length / sum;
+  }
+
+  function runlengths(data, w, h) {
+    const steps = [];
+    for (let s = 2.05; s < 26; s += 0.01) steps.push(s);
+    const axes = {};
+    for (const axis of [1, 0]) {
+      const rows = boundaryRows(data, w, h, axis);
+      const runs = lagRuns(rows);
+      const scores = runCombGrid(runs, steps);
+      let best = -1, peak = -Infinity;
+      const peaks = [];
+      for (let i = 1; i < scores.length - 1; i++) {
+        if (scores[i] > scores[i - 1] && scores[i] >= scores[i + 1]) {
+          peaks.push(i);
+          if (scores[i] > peak) { peak = scores[i]; best = i; }
+        }
+      }
+      let s = best >= 0 ? steps[best] : null;
+      if (s != null && peak > 0) {
+        // Prefer the largest near-tied peak with fundamental run support.
+        const total = runs.length || 1;
+        const tied = peaks.filter(i => scores[i] >= 0.70 * peak).sort((a, b) => steps[b] - steps[a]);
+        for (const i of tied) {
+          const cand = steps[i];
+          let mass = 0;
+          const tol = Math.max(0.6, 0.18 * cand);
+          for (const r of runs) if (Math.abs(r - cand) < tol) mass++;
+          if (mass / total >= 0.04) { s = cand; break; }
+        }
+        s = refineRuns(runs, s);
+      }
+      axes[axis === 1 ? 'x' : 'y'] = {
+        step: s,
+        score: peak > 0 ? peak : 0,
+        rows, runs,
+        candidates: peaks.slice(0, 8).map(i => ({ step: steps[i], score: scores[i] }))
+      };
+    }
+    if (axes.x.step) axes.x.step = integrateStep(axes.x.rows, h, w, axes.x.step);
+    if (axes.y.step) axes.y.step = integrateStep(axes.y.rows, w, h, axes.y.step);
+    if (axes.x.step && axes.y.step) {
+      const rel = Math.abs(axes.x.step - axes.y.step) / (0.5 * (axes.x.step + axes.y.step));
+      if (rel < 0.085 || (rel < 0.15 && Math.max(axes.x.score, axes.y.score) < 0.15)) {
+        const pooled = 2 / (1 / axes.x.step + 1 / axes.y.step);
+        axes.x.step = axes.y.step = pooled;
+      }
+    }
+    return axes;
+  }
+
+  function selfsim(g, w, h) {
+    // Feature: gradient magnitude.
+    const f = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const dx = x ? Math.abs(g[row + x] - g[row + x - 1]) : 0;
+        const dy = y ? Math.abs(g[row + x] - g[row - w + x]) : 0;
+        f[row + x] = dx + dy;
+      }
+    }
+    const result = {};
+    for (const axis of [1, 0]) {
+      const extent = axis === 1 ? w : h;
+      const lines = axis === 1 ? h : w;
+      const tmax = Math.min(72, Math.floor((axis === 1 ? w : h) / 3));
+      const d = new Float64Array(tmax + 1);
+      const stride = Math.max(1, Math.floor(w * h / 1200000));
+      for (let t = 1; t <= tmax; t++) {
+        let sum = 0, count = 0;
+        if (axis === 1) {
+          for (let y = 0; y < h; y += stride) {
+            const row = y * w;
+            for (let x = 0; x + t < w; x++) { sum += Math.abs(f[row + x] - f[row + x + t]); count++; }
+          }
+        } else {
+          for (let y = 0; y + t < h; y += stride) {
+            const a = y * w, b = (y + t) * w;
+            for (let x = 0; x < w; x++) { sum += Math.abs(f[a + x] - f[b + x]); count++; }
+          }
+        }
+        d[t] = count ? sum / count : 0;
+      }
+      let mean = 0;
+      for (let t = 1; t <= tmax; t++) mean += d[t];
+      mean /= Math.max(1, tmax);
+      if (mean < 1e-9) { result[axis === 1 ? 'x' : 'y'] = { step: 8, score: 0, candidates: [] }; continue; }
+      for (let t = 1; t <= tmax; t++) d[t] /= mean;
+      const noise = medianAbsDiff2(d, tmax);
+      const pGrid = [];
+      const maxP = Math.min(24, extent / 4);
+      for (let p = 1.7; p < maxP; p += 0.02) pGrid.push(p);
+      const scores = new Float64Array(pGrid.length);
+      for (let i = 0; i < pGrid.length; i++) {
+        const p = pGrid[i];
+        const K = Math.min(24, Math.floor(tmax / p - 0.5));
+        if (K < 2) { scores[i] = -1e9; continue; }
+        const cs = [];
+        for (let k = 1; k <= K; k++) {
+          const q = k * p;
+          const rm = dBox(d, tmax, q, p);
+          const rh1 = dBox(d, tmax, q - p / 2, p);
+          const rh2 = dBox(d, tmax, q + p / 2, p);
+          cs.push(0.5 * (rh1 + rh2) - rm);
+        }
+        let cm = 0, cv = 0;
+        for (const v of cs) cm += v;
+        cm /= cs.length;
+        for (const v of cs) cv += (v - cm) * (v - cm);
+        cv = Math.sqrt(cv / cs.length);
+        const kpen = Math.min(1, (K - 1) / 3);
+        scores[i] = kpen * cm * Math.sqrt(K) / (cv + 0.5 * noise + 1e-9);
+      }
+      const peaks = peakCandidates(scores, scores.length);
+      let bestI = peaks[0] ?? 0;
+      const smax = scores[bestI] || 0;
+      const floor = Math.max(0.40 * smax, 4.0);
+      const qual = peaks.filter(i => scores[i] >= floor);
+      if (qual.length) bestI = qual.reduce((a, b) => pGrid[a] < pGrid[b] ? a : b);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const m of [6, 5, 4, 3, 2]) {
+          const pf = pGrid[bestI] / m;
+          if (pf < pGrid[0]) continue;
+          const j0 = Math.round((pf - pGrid[0]) / 0.02);
+          const rad = Math.max(4, Math.round(0.05 * pf / 0.02));
+          const lo = Math.max(0, j0 - rad), hi = Math.min(scores.length, j0 + rad + 1);
+          let j = lo;
+          for (let i = lo + 1; i < hi; i++) if (scores[i] > scores[j]) j = i;
+          if (scores[j] >= Math.max(0.45 * scores[bestI], 0.8 * 4.0)) { bestI = j; changed = true; break; }
+        }
+      }
+      result[axis === 1 ? 'x' : 'y'] = {
+        step: pGrid[bestI], score: scores[bestI] || 0,
+        candidates: peaks.slice(0, 8).map(i => ({ step: pGrid[i], score: scores[i] }))
+      };
+    }
+    return result;
+  }
+
+  function medianAbsDiff2(d, n) {
+    const vals = [];
+    for (let i = 2; i <= n; i++) vals.push(Math.abs(d[i] - 2 * d[i - 1] + d[i - 2]));
+    if (!vals.length) return 0;
+    vals.sort((a, b) => a - b);
+    return vals[Math.floor(vals.length / 2)] + 1e-9;
+  }
+
+  function dBox(d, tmax, q, p) {
+    // Average of the normalized curve over [q-p/2, q+p/2], linear interp.
+    const lo = Math.max(1, q - p / 2), hi = Math.min(tmax, q + p / 2);
+    if (hi <= lo) return interp(d, clamp(q, 1, tmax));
+    const steps = Math.max(1, Math.ceil(hi - lo));
+    let sum = 0;
+    for (let i = 0; i <= steps; i++) sum += interp(d, lo + (hi - lo) * i / steps);
+    return sum / (steps + 1);
+  }
+
+  function median(values) {
+    const a = values.slice().sort((x, y) => x - y);
+    const m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+  }
+
+  function cropFeature(feat, w, h, axis, a, b) {
+    const len = b - a;
+    if (axis === 1) {
+      const out = new Float32Array(len * h);
+      for (let y = 0; y < h; y++) {
+        const src = y * w + a, dst = y * len;
+        for (let i = 0; i < len; i++) out[dst + i] = feat[src + i];
+      }
+      return { data: out, w: len, h };
+    }
+    const out = new Float32Array((len) * w);
+    for (let y = 0; y < len; y++) {
+      const src = (a + y) * w, dst = y * w;
+      for (let x = 0; x < w; x++) out[dst + x] = feat[src + x];
+    }
+    return { data: out, w, h: len };
+  }
+
+  function localCount(maps, axis, w, h, s0) {
+    const extent = axis === 1 ? w : h;
+    const uniform = extent / s0;
+    const nw = clamp(Math.round(extent / (14 * s0)), 1, 8);
+    if (nw < 2 || uniform < 96) return uniform;
+    const edges = [];
+    for (let i = 0; i <= nw; i++) edges.push(Math.round(i * extent / nw));
+    let total = 0;
+    for (let wi = 0; wi < nw; wi++) {
+      const a = edges[wi], b = edges[wi + 1];
+      const len = b - a;
+      if (len < 8) { total += len / s0; continue; }
+      const ac = new Float64Array(len);
+      for (const [feat, wgt] of maps) {
+        const slice = cropFeature(feat, w, h, axis, a, b);
+        const lines = axis === 1 ? h : w;
+        for (const band of [24, lines]) {
+          const profiles = bandProfiles(slice.data, slice.w, slice.h, axis, band);
+          const one = bandAcf(profiles, len);
+          const bw = band === 24 && lines > 24 ? 1 : 1;
+          for (let i = 0; i < len; i++) ac[i] += wgt * bw * one[i];
+        }
+      }
+      const global = combScore(ac, s0, 12, 8);
+      const scan = [];
+      for (let s = s0 * 0.85; s <= s0 * 1.18; s += 0.01) scan.push(s);
+      let best = scan[0], bestScore = -Infinity;
+      for (const s of scan) {
+        const v = combScore(ac, s, 12, 8);
+        if (v > bestScore) { bestScore = v; best = s; }
+      }
+      let local;
+      if (bestScore > Math.max(1.6 * Math.max(global, 0), 0.02)) local = refineStep(ac, best, 12);
+      else local = refineStep(ac, s0, 10);
+      local = clamp(local, 0.82 * s0, 1.2 * s0);
+      total += len / local;
+    }
+    return Math.abs(total - uniform) >= 3.5 ? total : uniform;
+  }
+
+  function phaseCount(maps, axis, w, h, step) {
+    const extent = axis === 1 ? w : h;
+    if (extent < 8 || step < 1.5) return null;
+    const dmap = maps[maps.length - 1][0];
+    const prof = new Float64Array(extent);
+    if (axis === 1) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        for (let y = 0; y < h; y++) sum += dmap[y * w + x];
+        prof[x] = sum;
+      }
+    } else {
+      for (let y = 0; y < h; y++) {
+        let sum = 0;
+        for (let x = 0; x < w; x++) sum += dmap[y * w + x];
+        prof[y] = sum;
+      }
+    }
+    let mean = 0;
+    for (let i = 0; i < extent; i++) mean += prof[i];
+    mean /= extent;
+    for (let i = 0; i < extent; i++) prof[i] -= mean;
+    const sigma = 2.5 * step;
+    const half = Math.min(Math.max(Math.round(3 * sigma), Math.round(step * 2)), Math.floor(extent / 2));
+    const re = new Float64Array(extent), im = new Float64Array(extent);
+    for (let i = 0; i < extent; i++) {
+      let sr = 0, si = 0;
+      for (let t = -half; t <= half; t++) {
+        const j = i + t;
+        if (j < 0 || j >= extent) continue;
+        const win = Math.exp(-0.5 * (t / sigma) ** 2);
+        const angle = -2 * Math.PI * t / step;
+        sr += prof[j] * win * Math.cos(angle);
+        si += prof[j] * win * Math.sin(angle);
+      }
+      re[i] = sr; im[i] = si;
+    }
+    const theta = new Float64Array(extent), mag = new Float64Array(extent);
+    let maxMag = 0;
+    for (let i = 0; i < extent; i++) {
+      theta[i] = Math.atan2(im[i], re[i]);
+      mag[i] = Math.hypot(re[i], im[i]);
+      if (mag[i] > maxMag) maxMag = mag[i];
+    }
+    if (maxMag <= 1e-12) return null;
+    let coherence = 0;
+    for (let i = 0; i < extent; i++) coherence += mag[i] / maxMag;
+    coherence /= extent;
+    const inc = 2 * Math.PI / step;
+    let span = inc;
+    for (let i = 1; i < extent; i++) {
+      let d = theta[i] - theta[i - 1] - inc;
+      d = ((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      span += d + inc;
+    }
+    return { count: span / (2 * Math.PI), coherence };
+  }
+
+  function sizeClose(a, b) {
+    const tolC = Math.max(1, Math.round(0.01 * b.cols));
+    const tolR = Math.max(1, Math.round(0.01 * b.rows));
+    return Math.abs(a.cols - b.cols) <= tolC && Math.abs(a.rows - b.rows) <= tolR;
+  }
+
+  function propose(ax, ay, mapsX, mapsY, w, h) {
+    const cols = Math.max(1, Math.round(localCount(mapsX, 1, w, h, ax.step)));
+    const rows = Math.max(1, Math.round(localCount(mapsY, 0, w, h, ay.step)));
+    return {
+      cols, rows,
+      stepX: w / cols,
+      stepY: h / rows,
+      score: Math.min(ax.score ?? 0, ay.score ?? 0)
+    };
+  }
+
+  function nativeEdgeDensity(data, w, h) {
+    let changed = 0, total = 0;
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (x) {
+          const p = row + x * 4, q = p - 4;
+          if (Math.abs(data[p] - data[q]) + Math.abs(data[p + 1] - data[q + 1]) + Math.abs(data[p + 2] - data[q + 2]) > 24) changed++;
+        }
+        total++;
+      }
+    }
+    return total ? changed / total : 0;
+  }
+
+  function nativeColorCount(data, w, h, cap) {
+    const seen = new Set();
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        const i = row + x * 4;
+        if (!data[i + 3]) continue;
+        seen.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+        if (seen.size > cap) return seen.size;
+      }
+    }
+    return seen.size;
+  }
+
+  function nativeResult(width, height, t0, consensus = 'native:1px') {
+    return {
+      stepX: 1, stepY: 1, cols: width, rows: height,
+      confidence: 'high', consensus, candidates: [],
+      scale: 1, timings: now() - t0
+    };
+  }
+
+  function detectGrid(rgba, width, height, options = {}) {
+    const t0 = now();
+    if (Math.max(width, height) <= 64) return nativeResult(width, height, t0);
+    if (Math.max(width, height) <= 768) {
+      const density = nativeEdgeDensity(rgba, width, height);
+      const colors = nativeColorCount(rgba, width, height, 1024);
+      if ((Math.max(width, height) <= 160 && density >= 0.08 && colors <= 1024) || (density >= 0.18 && colors <= 512)) {
+        return nativeResult(width, height, t0);
+      }
+    }
+    const ds = resizeRGBA(rgba, width, height, options.maxSide || MAX_SIDE);
+    const g = grayOf(ds.data, ds.w, ds.h);
+    const q = quantize(median3(g, ds.w, ds.h));
+    const mapsX = [[edgeMap(g, ds.w, ds.h, 1, 2), 1], [edgeMap(q, ds.w, ds.h, 1, 1), 0.7]];
+    const mapsY = [[edgeMap(g, ds.w, ds.h, 0, 2), 1], [edgeMap(q, ds.w, ds.h, 0, 1), 0.7]];    const ax = axisEstimate(mapsX, 1, ds.w, ds.h);
+    const ay = axisEstimate(mapsY, 0, ds.w, ds.h);
+    const ac = propose(ax, ay, mapsX, mapsY, ds.w, ds.h);
+    const rlAxes = runlengths(ds.data, ds.w, ds.h);
+    let rl;
+    if (rlAxes.x.step && rlAxes.y.step) {
+      const rlCols = Math.max(1, Math.round(localCount(mapsX, 1, ds.w, ds.h, rlAxes.x.step)));
+      const rlRows = Math.max(1, Math.round(localCount(mapsY, 0, ds.w, ds.h, rlAxes.y.step)));
+      rl = {
+        cols: rlCols, rows: rlRows,
+        stepX: ds.w / rlCols, stepY: ds.h / rlRows,
+        score: Math.min(rlAxes.x.score ?? 0, rlAxes.y.score ?? 0)
+      };
+    } else {
+      rl = { ...ac, score: 0 };
+    }
+    const cols = Math.max(1, median([ac.cols, rl.cols]));
+    const rows = Math.max(1, median([ac.rows, rl.rows]));
+    const dc = Math.abs(ac.cols - rl.cols), dr = Math.abs(ac.rows - rl.rows);
+    const tolC1 = Math.max(1, Math.round(0.01 * Math.min(ac.cols, rl.cols)));
+    const tolR1 = Math.max(1, Math.round(0.01 * Math.min(ac.rows, rl.rows)));
+    const tolC4 = Math.max(3, Math.round(0.04 * Math.min(ac.cols, rl.cols)));
+    const tolR4 = Math.max(3, Math.round(0.04 * Math.min(ac.rows, rl.rows)));
+    let consensus = 'median:ac+rl', confidence = 'low';
+    if (dc <= tolC1 && dr <= tolR1) {
+      consensus = 'fast:ac+rl';
+      confidence = 'high';
+    } else if (dc <= tolC4 && dr <= tolR4) {
+      confidence = 'medium';
+    }
+    return {
+      stepX: width / cols, stepY: height / rows, cols, rows,
+      confidence, consensus, candidates: [ac, rl],
+      scale: ds.sx, timings: now() - t0,
+      debug: options.debug ? { ac, rl } : undefined
+    };
+  }
+
+  const api = { detectGrid, _internal: { grayOf, median3, edgeMap, quantize, axisEstimate, runlengths, selfsim, localCount, phaseCount } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ChromaGridDetect = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
 <script>"use strict";
 const $ = id => document.getElementById(id);
 const paths = {
@@ -7529,7 +8650,7 @@ function scheduleStrokePreview(){
 (() => {
  const studio=$('ptStudio'), pixels=$('ptPixels'), original=$('ptOriginal'), view=$('ptView');
  const drafts=new WeakMap();
- let state, sourceVersion=0, pending=0, dirty=true, loading=false;
+ let state, sourceVersion=0, pending=0, dirty=true, loading=false, detectBusy=false, detectToken=0, detectError='';
  const PT_HEX={
   pico8:['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'],
   gbdmg:['#0F380F','#306230','#8BAC0F','#9BBC0F'],
@@ -7667,7 +8788,12 @@ function scheduleStrokePreview(){
   return gifCodec.quantize(samples.slice(0,end),count,{format:'rgb444'});
  }
  const fullRegion=image=>({x:0,y:0,w:image.width,h:image.height});
- const grid=region=>fit(Math.ceil(region.w/state.block),Math.ceil(region.h/state.block),2048);
+ const grid=region=>{
+  if(state.autoGrid?.stepX&&state.autoGrid?.stepY){
+   return fit(Math.max(1,Math.round(region.w/state.autoGrid.stepX)),Math.max(1,Math.round(region.h/state.autoGrid.stepY)),2048);
+  }
+  return fit(Math.ceil(region.w/state.block),Math.ceil(region.h/state.block),2048);
+ };
  const size=()=>state.size==='grid'?grid(state.region):fit(state.region.w,state.region.h,Number(state.size));
  const dimensions=(w,h)=>w+' × '+h+' px';
  function buttons(ready){
@@ -7675,6 +8801,7 @@ function scheduleStrokePreview(){
   $('ptCropOpen').disabled=loading||!state.source;
   $('ptCropReset').disabled=loading||!state.source||(state.region.w===state.source.width&&state.region.h===state.source.height);
   $('ptCompare').disabled=!state.source;
+  updateDetectUI();
  }
  function wipe(){
   const enabled=$('ptCompare').checked&&!!state.source,pct=$('ptWipe').value;
@@ -7682,8 +8809,29 @@ function scheduleStrokePreview(){
   original.style.clipPath='inset(0 '+(100-pct)+'% 0 0)';
   $('ptDivider').style.left=pct+'%';
  }
+ function stepText(value){return Math.abs(value-1)<.04?'1':(Math.round(value*100)/100).toFixed(2)}
+ function confidenceText(value){return value==='high'?'高置信':value==='medium'?'中置信':'低置信'}
+ function updateDetectUI(){
+  const active=!!state.autoGrid;
+  const group=$('ptDetect').closest('.ptDetectGroup');
+  group?.classList.toggle('is-detecting',detectBusy);
+  $('ptDetectState').textContent=detectBusy?'检测中…':active?'自动':'手动';
+  $('ptDetectClear').hidden=!active;
+  $('ptDetectClear').disabled=detectBusy;
+  $('ptDetect').textContent=active?'重新检测':'自动检测格子';
+  $('ptDetect').disabled=!state.source||loading||detectBusy;
+  $('ptDetectHint').classList.toggle('is-strong',active&&state.autoGrid.confidence==='high');
+  if(detectBusy)$('ptDetectHint').textContent='正在分析边界与周期…';
+  else if(detectError)$('ptDetectHint').textContent=detectError;
+  else if(active){
+   const gridText=state.autoGrid.cols+' × '+state.autoGrid.rows;
+   $('ptDetectHint').textContent='检测到 '+gridText+' · '+confidenceText(state.autoGrid.confidence)+(state.autoGrid.consensus==='native:1px'?' · 原图已是像素网格':' · 可预览确认');
+  }else $('ptDetectHint').textContent='根据边界与周期估计原图的真实像素网格。';
+ }
  function updateLabels(){
-  $('ptBlockVal').value=state.block+' px';
+  const active=!!state.autoGrid;
+  $('ptBlockVal').value=active?('自动 · '+stepText(state.autoGrid.stepX)+' × '+stepText(state.autoGrid.stepY)+' px'):state.block+' px';
+  $('ptBlock').disabled=active;
   const fixed=state.paletteId!=='auto';
   $('ptLimit').disabled=fixed;
   $('ptLimitVal').value=fixed?(PT_NAMES[state.paletteId]+' · '+PT_PALETTES[state.paletteId].length+' 色'):(state.limit===256?'原色':state.limit+' 色');
@@ -7691,16 +8839,18 @@ function scheduleStrokePreview(){
   $('ptBrightnessVal').value=(state.brightness>0?'+':'')+state.brightness;
   $('ptContrastVal').value=(state.contrast>0?'+':'')+state.contrast;
   $('ptPaletteSave').disabled=!state.palette?.length;
+  updateDetectUI();
  }
  function outputLabels(){
   const [w,h]=size(),[gw,gh]=grid(state.region);
   $('ptNativeSize').textContent='像素画实际分辨率（'+dimensions(gw,gh)+'）';
-  $('ptGridSize').textContent='像素画尺寸　'+dimensions(gw,gh);
+  $('ptGridSize').textContent='像素画尺寸　'+dimensions(gw,gh)+(state.autoGrid?' · 自动':'');
   $('ptRegionSize').textContent=dimensions(state.region.w,state.region.h);
   const region=state.region,full=region.x===0&&region.y===0&&region.w===state.source.width&&region.h===state.source.height;
   $('ptCropReset').disabled=full;
   $('ptMetrics').textContent=(full?'原图 ':'裁切 ')+dimensions(region.w,region.h)+' · 像素画 '+gw+' × '+gh+' · 导出 '+dimensions(w,h);
   $('ptEditSize').textContent='编辑网格 '+gw+' × '+gh+' px，每格对应画布的一个像素。';
+  updateDetectUI();
  }
  function render(){
   pending=0;
@@ -7725,7 +8875,7 @@ function scheduleStrokePreview(){
     }
    }
    updateLabels();outputLabels();dirty=false;buttons(true);
-   note(Math.max(state.region.w,state.region.h)/state.block>2048?'处理网格最长边为 2048 格，导出尺寸由上限选项决定。':'');
+   note(state.autoGrid?('自动识别网格：'+w+' × '+h+'。'):(Math.max(state.region.w,state.region.h)/state.block>2048?'处理网格最长边为 2048 格，导出尺寸由上限选项决定。':''));
   }catch(err){dirty=true;buttons(false);note('无法生成预览：'+err.message)}
  }
  function scheduleResult(){
@@ -7745,7 +8895,9 @@ function scheduleStrokePreview(){
  }
  function use(image,name){
   state.source=image;state.name=name;state.region=fullRegion(image);
+  state.autoGrid=null;state.detectResult=null;detectError='';
   showSource();
+  if(studio.open)setTimeout(()=>{if(studio.open&&state.source===image)detectGrid(true)},40);
  }
  function current(){
   ++sourceVersion;loading=false;
@@ -7754,6 +8906,36 @@ function scheduleStrokePreview(){
    composeFrame(c,{...board,height:h},board.comparing);
    use(c,titleOf(board)+(board.sprite?' · 帧 '+(board.sprite.active+1):''));
   }catch(err){note('无法读取当前画布：'+err.message)}
+ }
+ function detectGrid(){
+  if(!state.source||loading||!studio.open||detectBusy)return;
+  const image=state.source,token=++detectToken;
+  if(!window.ChromaGridDetect){detectError='检测组件未加载。';updateDetectUI();return}
+  detectBusy=true;detectError='';updateDetectUI();note('正在识别像素格子…');
+  let data,dw,dh;
+  try{
+   [dw,dh]=fit(image.width,image.height,1600);
+   const ctx=draw(createCanvas(dw,dh),image,dw,dh,true);
+   data=ctx.getImageData(0,0,dw,dh).data;
+  }catch(err){
+   detectBusy=false;detectError='无法读取图片：'+err.message;updateDetectUI();note('自动检测失败：'+err.message);return;
+  }
+  setTimeout(()=>{
+   if(token!==detectToken||!studio.open)return;
+   try{
+    const result=window.ChromaGridDetect.detectGrid(data,dw,dh,{maxSide:1600});
+    if(token!==detectToken)return;
+    const cols=Math.max(1,Math.round(result.cols)),rows=Math.max(1,Math.round(result.rows));
+    state.autoGrid={cols,rows,stepX:image.width/cols,stepY:image.height/rows,confidence:result.confidence||'low',consensus:result.consensus||''};
+    state.detectResult=result;
+    state.block=Math.max(1,Math.min(100,Math.round(state.autoGrid.stepX)));
+    $('ptBlock').value=state.block;
+    detectBusy=false;detectError='';updateDetectUI();scheduleResult();
+    note('自动检测：'+cols+' × '+rows+' · '+confidenceText(state.autoGrid.confidence));
+   }catch(err){
+    detectBusy=false;detectError='检测失败：'+err.message;updateDetectUI();note('自动检测失败：'+err.message);
+   }
+  },24);
  }
  async function loadFile(file){
   if(!file)return;
@@ -7851,8 +9033,9 @@ function scheduleStrokePreview(){
 $('ptLaunch').onclick=()=>{
   ptRestoreCustomPalette();
   const fresh=!drafts.has(board);
-  if(fresh)drafts.set(board,{source:null,name:'',block:8,limit:256,size:'grid',region:null,paletteId:'auto',dither:'none',brightness:0,contrast:0});
+  if(fresh)drafts.set(board,{source:null,name:'',block:8,limit:256,size:'grid',region:null,paletteId:'auto',dither:'none',brightness:0,contrast:0,autoGrid:null,detectResult:null});
   state=drafts.get(board);
+  state.autoGrid=state.autoGrid||null;state.detectResult=state.detectResult||null;detectBusy=false;detectError='';++detectToken;
   if(state.paletteId!=='auto'&&!PT_PALETTES[state.paletteId])state.paletteId='auto';if(!['none','floyd','bayer4','bayer8','atkinson'].includes(state.dither))state.dither='none';state.brightness=state.brightness||0;state.contrast=state.contrast||0;state.palette=null;
   loading=false;note('');
   $('ptBlock').value=state.block;$('ptLimit').value=state.limit;$('ptSize').value=state.size;
@@ -7863,14 +9046,16 @@ $('ptLaunch').onclick=()=>{
   syncPtTracks();
  };
  $('ptBack').onclick=()=>studio.close();
- studio.addEventListener('close',()=>{++sourceVersion;loading=false;cancelAnimationFrame(pending);pending=0;studio.classList.remove('ptDrag');$('ptLaunch').focus({preventScroll:true})});
+ studio.addEventListener('close',()=>{++sourceVersion;++detectToken;loading=false;detectBusy=false;cancelAnimationFrame(pending);pending=0;studio.classList.remove('ptDrag');$('ptLaunch').focus({preventScroll:true})});
  $('ptPick').onclick=$('ptEmpty').onclick=()=>$('ptFile').click();
  $('ptFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
  $('ptCurrent').onclick=current;
  studio.ondragover=e=>{if(Array.from(e.dataTransfer.types).includes('Files')){e.preventDefault();studio.classList.add('ptDrag')}};
  studio.ondragleave=e=>{if(!studio.contains(e.relatedTarget))studio.classList.remove('ptDrag')};
  studio.ondrop=e=>{e.preventDefault();studio.classList.remove('ptDrag');loadFile(e.dataTransfer.files[0])};
- $('ptBlock').oninput=e=>{state.block=+e.target.value;scheduleResult()};
+ $('ptBlock').oninput=e=>{if(state.autoGrid){state.autoGrid=null;state.detectResult=null;updateDetectUI()}state.block=+e.target.value;scheduleResult()};
+ $('ptDetect').onclick=()=>detectGrid();
+ $('ptDetectClear').onclick=()=>{state.autoGrid=null;state.detectResult=null;detectError='';updateDetectUI();scheduleResult();note('已切回手动像素块。')};
  $('ptLimit').oninput=e=>{state.limit=+e.target.value;scheduleResult()};
  $('ptPalette').onchange=e=>{state.paletteId=e.target.value;scheduleResult()};
   $('ptPaletteImport').onclick=()=>$('ptPaletteFile').click();

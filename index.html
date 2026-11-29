@@ -5030,6 +5030,66 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     };
   }
 
+  // Lightweight port of the reference CellVarContrast: real pixel cells are
+  // near-uniform inside and strongly different across boundaries, so the
+  // ratio (between-cell variance / within-cell variance) is large for pixel
+  // art and small for photographs. Sampling keeps this under a few ms.
+  function cellContrast(data, w, h, stepX, stepY, samples = 600) {
+    if (!(stepX > 1.2 && stepY > 1.2)) return 0;
+    const cols = Math.max(1, Math.floor(w / stepX));
+    const rows = Math.max(1, Math.floor(h / stepY));
+    const want = Math.min(samples, cols * rows);
+    let seed = 1103515245;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const inner = [], means = [];
+    const innerN = Math.min(9, Math.max(4, Math.floor(Math.min(stepX, stepY) / 2)));
+    for (let k = 0; k < want; k++) {
+      const cx = Math.min(cols - 1, Math.floor(rnd() * cols));
+      const cy = Math.min(rows - 1, Math.floor(rnd() * rows));
+      const x0 = Math.round(cx * stepX), y0 = Math.round(cy * stepY);
+      const x1 = Math.min(w, Math.round((cx + 1) * stepX));
+      const y1 = Math.min(h, Math.round((cy + 1) * stepY));
+      if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+      let sr = 0, sg = 0, sb = 0, n = 0, acc = 0;
+      for (let j = 0; j < innerN; j++) {
+        const y = Math.min(y1 - 1, y0 + Math.floor(((j + 0.5) * (y1 - y0)) / innerN));
+        for (let i = 0; i < innerN; i++) {
+          const x = Math.min(x1 - 1, x0 + Math.floor(((i + 0.5) * (x1 - x0)) / innerN));
+          const p = (y * w + x) * 4;
+          const r = data[p], g = data[p + 1], b = data[p + 2];
+          sr += r; sg += g; sb += b; n++;
+        }
+      }
+      if (!n) continue;
+      const mr = sr / n, mg = sg / n, mb = sb / n;
+      for (let j = 0; j < innerN; j++) {
+        const y = Math.min(y1 - 1, y0 + Math.floor(((j + 0.5) * (y1 - y0)) / innerN));
+        for (let i = 0; i < innerN; i++) {
+          const x = Math.min(x1 - 1, x0 + Math.floor(((i + 0.5) * (x1 - x0)) / innerN));
+          const p = (y * w + x) * 4;
+          const dr = data[p] - mr, dg = data[p + 1] - mg, db = data[p + 2] - mb;
+          acc += dr * dr + dg * dg + db * db;
+        }
+      }
+      inner.push(acc / (n * 3));
+      means.push([mr, mg, mb]);
+    }
+    if (inner.length < 12) return 0;
+    let vi = 0;
+    for (const v of inner) vi += v;
+    vi /= inner.length;
+    let gm = [0, 0, 0];
+    for (const m of means) { gm[0] += m[0]; gm[1] += m[1]; gm[2] += m[2]; }
+    gm = gm.map(v => v / means.length);
+    let vb = 0;
+    for (const m of means) {
+      const dr = m[0] - gm[0], dg = m[1] - gm[1], db = m[2] - gm[2];
+      vb += dr * dr + dg * dg + db * db;
+    }
+    vb /= means.length * 3;
+    return vb / Math.max(1, vi);
+  }
+
   function nativeEdgeDensity(data, w, h) {
     let changed = 0, total = 0;
     for (let y = 0; y < h; y++) {
@@ -5062,8 +5122,19 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
   function nativeResult(width, height, t0, consensus = 'native:1px') {
     return {
       stepX: 1, stepY: 1, cols: width, rows: height,
-      confidence: 'high', consensus, candidates: [],
+      confidence: 'high', consensus, candidates: [], detected: true,
       scale: 1, timings: now() - t0
+    };
+  }
+
+  // A photograph has no repeated cell lattice: the banded ACF peak train is
+  // essentially flat and the colour-boundary comb finds nothing. Reporting a
+  // grid here would silently mangle the preview, so say so instead.
+  function noLatticeResult(width, height, t0, scores) {
+    return {
+      stepX: 1, stepY: 1, cols: width, rows: height,
+      confidence: 'none', consensus: 'no-lattice', candidates: [], detected: false,
+      scores, scale: 1, timings: now() - t0
     };
   }
 
@@ -5108,6 +5179,19 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     } else {
       rl = { ...ac, score: 0 };
     }
+    const acScore = Math.max(ax.candidates[0]?.score ?? 0, ay.candidates[0]?.score ?? 0);
+    const rlScore = Math.max(rlAxes.x?.score ?? 0, rlAxes.y?.score ?? 0);
+    // A hand-authored pixel grid is periodic along *both* axes. Photography
+    // often produces a strong peak on one axis only, so the gate looks at the
+    // weaker axis too instead of letting a single lucky axis through.
+    const acWeak = Math.min(ax.candidates[0]?.score ?? 0, ay.candidates[0]?.score ?? 0);
+    const rlWeak = Math.min(rlAxes.x?.score ?? 0, rlAxes.y?.score ?? 0);
+    if (acScore < 0.18 && rlScore < 0.06) {
+      return noLatticeResult(width, height, t0, { ac: +acScore.toFixed(3), rl: +rlScore.toFixed(3) });
+    }
+    if (acWeak < 0.30 && rlWeak < 0.10) {
+      return noLatticeResult(width, height, t0, { ac: +acWeak.toFixed(3), rl: +rlWeak.toFixed(3) });
+    }
     let cols = Math.max(1, median([ac.cols, rl.cols]));
     let rows = Math.max(1, median([ac.rows, rl.rows]));
     let consensus = 'median:ac+rl', confidence = 'low';
@@ -5149,6 +5233,14 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     // Larger disagreements are left alone: they usually mean one axis found
     // a rational alias or a genuinely non-square source.
     const outStepX = ds.w / cols, outStepY = ds.h / rows;
+    const contrast = cellContrast(ds.data, ds.w, ds.h, outStepX, outStepY);
+    // JPEG blockiness and other compression artefacts can form a convincing
+    // 8 px lattice while every cell still contains real detail. Genuine pixel
+    // art keeps each cell flat, so a low between/within variance ratio means
+    // there is no hand-authored grid to preserve.
+    if (contrast > 0 && contrast < 1.7) {
+      return noLatticeResult(width, height, t0, { ac: +acScore.toFixed(3), rl: +rlScore.toFixed(3), contrast: +contrast.toFixed(2) });
+    }
     const axisRel = Math.abs(Math.log(outStepX / outStepY));
     if (axisRel > 0.02 && axisRel <= 0.08) {
       const s = 2 / (1 / outStepX + 1 / outStepY);
@@ -5158,13 +5250,14 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
     }
     return {
       stepX: width / cols, stepY: height / rows, cols, rows,
-      confidence, consensus, candidates: [ac, rl],
+      confidence, consensus, candidates: [ac, rl], detected: true,
+      scores: { ac: +acScore.toFixed(3), rl: +rlScore.toFixed(3), contrast: +contrast.toFixed(2) },
       scale: ds.sx, timings: now() - t0,
       debug: options.debug ? { ac, rl } : undefined
     };
   }
 
-  const api = { detectGrid, _internal: { grayOf, median3, edgeMap, quantize, axisEstimate, runlengths, selfsim, localCount, phaseCount } };
+  const api = { detectGrid, _internal: { grayOf, median3, edgeMap, quantize, axisEstimate, runlengths, selfsim, localCount, phaseCount, cellContrast } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChromaGridDetect = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -8938,6 +9031,8 @@ function scheduleStrokePreview(){
   else if(active){
    const gridText=state.autoGrid.cols+' × '+state.autoGrid.rows;
    $('ptDetectHint').textContent='检测到 '+gridText+' · '+confidenceText(state.autoGrid.confidence)+(state.autoGrid.consensus==='native:1px'?' · 原图已是像素网格':' · 可预览确认');
+  }else if(state.detectResult&&state.detectResult.detected===false){
+   $('ptDetectHint').textContent='没有找到成片的像素格子，已按普通图片处理并保留手动模式。';
   }else $('ptDetectHint').textContent='根据边界与周期估计原图的真实像素网格。';
  }
  function updateLabels(){
@@ -9037,6 +9132,19 @@ function scheduleStrokePreview(){
    try{
     const result=window.ChromaGridDetect.detectGrid(data,dw,dh,{maxSide:1600});
     if(token!==detectToken)return;
+    if(result.detected===false){
+     state.autoGrid=null;state.detectResult=result;
+     if(state.block<=1){
+      // A fresh import inherits the 1 px block of an empty canvas. Without a
+      // detected grid that would show the photo untouched, so seed a gentle
+      // pixelation the user can still drag.
+      state.block=Math.max(2,Math.min(100,Math.round(Math.max(dw,dh)/160)));
+      $('ptBlock').value=state.block;
+     }
+     detectBusy=false;detectError='';updateDetectUI();scheduleResult();
+     note('没有找到成片的像素格子，已保留手动模式。');
+     return;
+    }
     const cols=Math.max(1,Math.round(result.cols)),rows=Math.max(1,Math.round(result.rows));
     state.autoGrid={cols,rows,stepX:image.width/cols,stepY:image.height/rows,confidence:result.confidence||'low',consensus:result.consensus||''};
     state.detectResult=result;

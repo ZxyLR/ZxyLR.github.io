@@ -9110,7 +9110,7 @@ function scheduleStrokePreview(){
  function use(image,name){
   state.source=image;state.name=name;state.region=fullRegion(image);
   state.autoGrid=null;state.detectResult=null;detectError='';
-  ++detectToken;detectBusy=false;stopGridWorker('图片已更换');
+  ++detectToken;detectBusy=false;
   showSource();
   if(studio.open)setTimeout(()=>{if(studio.open&&state.source===image)detectGrid(true)},40);
  }

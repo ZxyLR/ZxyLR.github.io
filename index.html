@@ -3834,6 +3834,26 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 }
 </style>
 
+<style id="chroma-dock-fix">
+/* The mobile sheet rules above lose the cascade against later theme blocks:
+   the closed transform never wins, so every panel sits on top of the canvas.
+   Restate the two states here, last in the document, with explicit priority. */
+@media (max-width: 780px) {
+  body.mobile-dock-ready .studio .layer-panel,
+  body.mobile-dock-ready .studio .properties,
+  body.mobile-dock-ready .studio .presets {
+    transform: translateY(calc(100% + 96px)) !important;
+    pointer-events: none !important;
+  }
+  body.mobile-dock-ready .studio .layer-panel.is-mobile-open,
+  body.mobile-dock-ready .studio .properties.is-mobile-open,
+  body.mobile-dock-ready .studio .presets.is-mobile-open {
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="topbar studio-header"><div class="studio-brand" aria-label="Chroma"><span class="studio-mark" aria-hidden="true"></span>Chroma.</div><nav class="studio-nav" aria-label="工作台切换"><span class="studio-link" aria-current="page"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m2 7 7-4 7 4-7 4zM2 10l7 4 7-4M2 13l7 4 7-4"/></svg><span>渐变映射</span></span><button class="studio-link" type="button" id="ptLaunch" aria-haspopup="dialog" aria-controls="ptStudio" title="图片转像素画"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/></svg><span>像素转换</span></button><button class="studio-link" type="button" id="textStudioButton" aria-haspopup="dialog" aria-controls="textStudio" title="渐变色文字工作台"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6V3.5h12V6M9 3.5v11M6 15h6"/></svg><span>渐变文字</span></button></nav><div class="actions"><button id="import" class="btn" title="按图片原始尺寸创建新工作台" aria-label="导入底图"><span class="action-orb"><i data-i="upload"></i></span><span class="action-label">导入底图</span></button><button id="export" class="btn primary" title="导出图片" aria-label="导出图片"><span class="action-orb"><i data-i="download"></i></span><span class="action-label">导出图片</span></button><input id="file" type="file" accept="image/*" hidden></div></header>
@@ -6044,8 +6064,26 @@ $('minus').onclick=()=>zoomTo(board.zoom/2);$('plus').onclick=()=>zoomTo(board.z
 $('zoomValue').onclick=()=>{board.panX=board.panY=0;zoomTo(100)};
 $('compare').onclick=()=>{board.comparing=!board.comparing;updateView();schedule();saveLater(board)};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('preview').requestFullscreen()}catch{$('status').textContent='当前浏览器不支持全屏'}};
+function decodeImage(im,url){
+ return new Promise((resolve,reject)=>{
+  let done=false;
+  const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);fn(value)};
+  // decode() can stay pending forever in embedded webviews; never let a
+  // single image hold up the whole workspace restore.
+  const timer=setTimeout(()=>finish(reject,new Error('图片解码超时')),10000);
+  im.onload=()=>finish(resolve,im);
+  im.onerror=()=>finish(reject,new Error('图片无法解码'));
+  im.src=url;
+  // decode() is only a shortcut: it rejects for detached or already-loaded
+  // sources, and a rejection alone must not fail a picture that still loads.
+  if(typeof im.decode==='function'){
+   try{im.decode().then(()=>finish(resolve,im),()=>{})}catch{}
+  }
+ });
+}
 async function decodeAsset(url,name){
- const im=new Image();im.src=url;await im.decode();
+ const im=new Image();
+ await decodeImage(im,url);
  const scale=Math.min(1,80/Math.max(im.width,im.height)),thumb=createCanvas(Math.max(1,Math.round(im.width*scale)),Math.max(1,Math.round(im.height*scale)));
  thumb.getContext('2d').drawImage(im,0,0,thumb.width,thumb.height);
  return {url,name,image:im,thumb:thumb.toDataURL('image/png')};
@@ -6150,9 +6188,18 @@ $('exportForm').onsubmit=async e=>{
 const timers=new Map();
 function rememberActive(){try{sessionStorage.setItem('chroma.active',board.id)}catch{}}
 function openStore(){return new Promise((resolve,reject)=>{
- const request=indexedDB.open('chroma-workspaces',1);
- request.onupgradeneeded=()=>request.result.createObjectStore('boards',{keyPath:'id'});
- request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ let settled=false;
+ const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+ // A blocked or silently ignored open request used to leave the whole app
+ // inert behind the splash. Fall back to the in-memory session instead.
+ const timer=setTimeout(()=>finish(resolve,null),2500);
+ let request;
+ try{request=indexedDB.open('chroma-workspaces',1)}
+ catch(err){finish(reject,err);return}
+ request.onupgradeneeded=()=>{try{request.result.createObjectStore('boards',{keyPath:'id'})}catch{}}
+ request.onsuccess=()=>{if(settled){try{request.result.close()}catch{}return}finish(resolve,request.result)};
+ request.onerror=()=>finish(reject,request.error||new Error('IndexedDB 不可用'));
+ request.onblocked=()=>finish(resolve,null);
 })}
 function serialize(b,assetURL){
  const assets=[],assetIds=new Map();
@@ -6444,9 +6491,23 @@ $('maskClose').onclick=()=>$('maskDialog').close();
 
 async function start(){
  document.body.inert=true;
+ try{
+  await begin();
+ }catch(err){
+  // Whatever happens while reading storage, never leave the shell locked.
+  try{board=board||newBoard(1,true);boards=boards.length?boards:[board];refresh(false)}catch{}
+  try{document.body.inert=false}catch{}
+  throw err;
+ }finally{
+  document.body.inert=false;
+ }
+}
+async function begin(){
  let storageAvailable=true;
  try{
-  db=await openStore();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('boards').objectStore('boards').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+  db=await openStore();
+  if(!db)throw new Error('IndexedDB 不可用');
+  const rows=await new Promise((resolve,reject)=>{const req=db.transaction('boards').objectStore('boards').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
   boards=await Promise.all(rows.sort((a,b)=>a.number-b.number).map(row=>restore(row)));
  }catch{db=null;storageAvailable=false}
  if(!boards.length){
@@ -6457,7 +6518,7 @@ async function start(){
   let selected;try{selected=sessionStorage.getItem('chroma.active')}catch{}
   board=boards.find(b=>b.id===selected)||boards[0];
  }
- projectGallery.include(boards);rememberActive();refresh(false);document.body.inert=false;
+ projectGallery.include(boards);rememberActive();refresh(false);
 }
 const gifCodec=(()=>{const exports={};
 /* gifenc 1.0.3
@@ -10717,7 +10778,16 @@ main.layout{box-sizing:border-box;width:100%;max-width:1800px;margin:0 auto;padd
   });
 
   const closeButton = dock.querySelector('#mobileDockClose');
+  const mq = window.matchMedia('(max-width: 780px)');
   let openPanel = null;
+
+  // Off-screen sheets must not keep keyboard focus; desktop keeps the panels
+  // in normal flow, so inert only ever applies while the sheet layout is on.
+  function syncInert() {
+    Object.entries(panels).forEach(([key, panel]) => {
+      panel.inert = mq.matches && key !== openPanel;
+    });
+  }
 
   function close() {
     if (!openPanel) return;
@@ -10727,6 +10797,7 @@ main.layout{box-sizing:border-box;width:100%;max-width:1800px;margin:0 auto;padd
     openPanel = null;
     closeButton.hidden = true;
     document.body.classList.remove('mobile-drawer-open');
+    syncInert();
   }
 
   function open(name) {
@@ -10737,10 +10808,13 @@ main.layout{box-sizing:border-box;width:100%;max-width:1800px;margin:0 auto;padd
     if (btn) btn.setAttribute('aria-expanded', 'true');
     panels[name].classList.add('is-mobile-open');
     panels[name].scrollTop = 0;
+    syncInert();
     closeButton.hidden = false;
     document.body.classList.add('mobile-drawer-open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  syncInert();
 
   dock.querySelectorAll('[data-panel]').forEach(btn => {
     btn.addEventListener('click', () => open(btn.dataset.panel));
@@ -10755,9 +10829,9 @@ main.layout{box-sizing:border-box;width:100%;max-width:1800px;margin:0 auto;padd
     if (el) el.addEventListener('click', close, { passive: true });
   }
 
-  const mq = window.matchMedia('(max-width: 780px)');
   const syncViewport = () => {
     if (!mq.matches) close();
+    syncInert();
   };
   if (mq.addEventListener) mq.addEventListener('change', syncViewport);
   else if (mq.addListener) mq.addListener(syncViewport);

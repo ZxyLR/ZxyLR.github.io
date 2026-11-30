@@ -3431,6 +3431,9 @@ header.studio-header .actions .btn .action-label{display:inline;font:inherit;col
 .layer-list .layer.selected{border-color:#ecc9b8;background:var(--studio-tint);box-shadow:none}
 .layer .thumb{width:33px;height:33px;border-radius:6px}.layer .layer-name{font-size:13px}.layer .layer-desc{font-size:11px}
 .layer-tools{padding:6px 13px;border-top:1px solid var(--studio-line)}.prop-body{padding:12px 15px}
+.layer-tools.merge-tools{justify-content:flex-start;gap:6px;border-top:0;padding-top:0}
+.layer-tools.merge-tools .text-btn{border:1px solid var(--studio-line);background:#fff;border-radius:6px;padding:4px 9px;font-size:11px}
+.layer-tools.merge-tools .text-btn .ico{width:14px;height:14px}
 .studio .sub-head strong,.studio .sub-head label{font-size:13px}
 :where(.panel,dialog) :is(select,input[type=text],input[type=number],input[type=search]):not(.menu-zoom-value){border-radius:6px}
 .preview .sprite-tools,.preview .workflow-tools,.preview .frame-strip{margin:0;padding:6px 13px;background:#fafaf7;border-radius:0;box-shadow:none;border-top:1px solid var(--studio-line)}
@@ -3871,7 +3874,7 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 <article class="panel presets"><div class="panel-head"><div class="title"><i data-i="palette"></i><h2>渐变映射库</h2><span class="count" id="presetCount"></span></div><div class="pager"><button class="icon preset-star" id="presetFav" aria-label="收藏当前预设" aria-pressed="false" disabled><span class="star" aria-hidden="true">☆</span></button><button class="icon" id="prev" aria-label="上一组预设"><i data-i="left"></i></button><button class="icon" id="next" aria-label="下一组预设"><i data-i="right"></i></button><button class="icon" id="presetFold" aria-expanded="true" aria-controls="families presets" title="收起渐变库"><i data-i="up"></i></button></div></div><div class="families" id="families" aria-label="选择色系"></div><div class="preset-styles" id="presetStyles" aria-label="按风格筛选预设"></div><div class="preset-row" id="presets"></div></article>
 </section>
 <aside class="right">
-<article class="panel layer-panel"><div class="panel-head"><div class="title"><i data-i="layers"></i><h2>图层</h2><span class="count" id="layerCount"></span></div><div class="add-actions"><button class="text-btn spectrum-add" id="addRainbow" title="选择渐变素材或编辑 ColorFlow 网格，应用为剪辑蒙版" aria-haspopup="dialog"><span class="spectrum-dot"></span>渐变图库</button><button class="text-btn spectrum-add" id="addBackdrop" title="生成极光、波浪、网格等程序化背景" aria-haspopup="dialog"><span class="bg-dot"></span>背景生成</button><button class="text-btn spectrum-add" id="addMask" title="添加 Effect Mask 蒙版图层" aria-label="添加 Effect Mask 蒙版图层" aria-haspopup="dialog" aria-controls="maskDialog"><span class="mask-dot"></span></button><button class="icon bordered" id="add" title="新建透明图层" aria-label="新建透明图层"><i data-i="plus"></i></button></div></div><div id="layerList" class="layer-list"></div><div class="layer-tools"><button class="text-btn" id="duplicate"><i data-i="copy"></i>复制图层</button><div><button class="icon" id="up" aria-label="上移图层" title="上移图层"><i data-i="up"></i></button><button class="icon" id="down" aria-label="下移图层" title="下移图层"><i data-i="down"></i></button><button class="icon" id="remove" aria-label="删除图层" title="删除图层"><i data-i="trash"></i></button></div></div></article>
+<article class="panel layer-panel"><div class="panel-head"><div class="title"><i data-i="layers"></i><h2>图层</h2><span class="count" id="layerCount"></span></div><div class="add-actions"><button class="text-btn spectrum-add" id="addRainbow" title="选择渐变素材或编辑 ColorFlow 网格，应用为剪辑蒙版" aria-haspopup="dialog"><span class="spectrum-dot"></span>渐变图库</button><button class="text-btn spectrum-add" id="addBackdrop" title="生成极光、波浪、网格等程序化背景" aria-haspopup="dialog"><span class="bg-dot"></span>背景生成</button><button class="text-btn spectrum-add" id="addMask" title="添加 Effect Mask 蒙版图层" aria-label="添加 Effect Mask 蒙版图层" aria-haspopup="dialog" aria-controls="maskDialog"><span class="mask-dot"></span></button><button class="icon bordered" id="add" title="新建透明图层" aria-label="新建透明图层"><i data-i="plus"></i></button></div></div><div id="layerList" class="layer-list"></div><div class="layer-tools"><button class="text-btn" id="duplicate"><i data-i="copy"></i>复制图层</button><div><button class="icon" id="up" aria-label="上移图层" title="上移图层"><i data-i="up"></i></button><button class="icon" id="down" aria-label="下移图层" title="下移图层"><i data-i="down"></i></button><button class="icon" id="remove" aria-label="删除图层" title="删除图层"><i data-i="trash"></i></button></div></div><div class="layer-tools merge-tools"><button class="text-btn" id="mergeDown" title="将所选图层合并到下方图层"><i data-i="mergeDown"></i>向下合并</button><button class="text-btn" id="mergeVisible" title="将所有可见图层合并为一张图层"><i data-i="mergeVisible"></i>合并可见</button></div></article>
 <article class="panel properties"><div class="panel-head"><div class="title"><i data-i="sliders"></i><h2>图层属性</h2></div><button class="icon" id="reset" title="重置图层属性" aria-label="重置图层属性"><i data-i="reset"></i></button></div><div id="propBody" class="prop-body"><div class="sub-head"><strong>图层图像</strong><button id="layerImport" class="text-btn"><i data-i="upload"></i><span>导入图片</span></button></div><div id="sourceName" class="source-name"></div><section id="beamPanel" hidden><div class="sub-head"><strong>白色光带</strong><button type="button" class="text-btn" id="beamReset">重置参数</button></div><div id="beamFields"></div><div class="stripe-foot"><button type="button" id="beamSave" class="text-btn">保存为预设</button></div></section><section id="stripePanel" hidden><div class="sub-head"><strong>斜纹效果</strong><button class="text-btn" id="stripeReset">重置参数</button></div>
 <label class="stripe-mode">应用方式 <select id="stripeUse"><option value="texture">黑白纹理</option><option value="alpha">透明度蒙版（黑隐白显）</option></select></label>
 <div id="stripeFields"></div><div class="stripe-foot"><label><input type="checkbox" id="stripeInvert"> 黑白反转</label><button class="text-btn" id="stripeSave">保存为预设</button></div></section><section id="maskPanel" class="mask-panel" hidden><div class="sub-head"><strong>Effect Mask</strong><button type="button" class="text-btn" id="maskReset">重置参数</button></div><label class="stripe-mode">蒙版类型 <select id="maskType" aria-label="蒙版类型"></select></label><label class="stripe-mode">应用方式 <select id="maskUse" aria-label="蒙版应用方式"><option value="mask">透明度蒙版（黑隐白显）</option><option value="texture">黑白纹理（按混合模式）</option></select></label><div id="maskFields"></div><div class="stripe-foot"><label><input type="checkbox" id="maskInvert"> 黑白反转</label><button type="button" class="text-btn" id="maskPreview" aria-pressed="false"><i data-i="monitor"></i>独立预览</button></div></section><div id="gradientEditor"><div class="sub-head"><label class="map-toggle"><input id="mapping" type="checkbox">渐变映射</label><button class="text-btn" id="reverse"><i data-i="reverse"></i>反转</button></div><div class="ramp" id="ramp"></div><div class="ramp-label"><span>阴影</span><span>高光</span></div><div class="gradient-actions"><button class="text-btn" id="gradientCss" type="button"><i data-i="copy"></i>复制 CSS</button><button class="text-btn" id="gradientSvg" type="button"><i data-i="download"></i>导出 SVG</button></div></div><div id="spectrumEditor" hidden><strong>RGB 彩虹色谱</strong><div class="spectrum-strip"></div><label for="colorRange">色彩范围</label><select id="colorRange"><option value="hue">连续彩虹色相</option><option value="rgb">完整 RGB 色域 · 24 位</option></select><div class="settings-group"><label for="angle">渐变方向</label><select id="angle"></select></div><div class="spectrum-anim"><div class="sub-head"><label for="phase">流动相位</label><output id="phaseOut">0%</output></div><input type="range" id="phase" min="0" max="100" value="0" aria-label="流动相位"><div class="anim-row"><label for="animFrames">动画帧数</label><input id="animFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="animSeq" class="btn">生成动画帧</button></div></div></div><div id="flowAnimEditor" hidden><strong>ColorFlow 渐变动画</strong><p class="anim-help">生成逐帧序列后，可用预览窗口导出 GIF 或 WebM。</p><div class="spectrum-anim"><div class="sub-head"><label for="flowPhase">流动相位</label><output id="flowPhaseOut">0%</output></div><input type="range" id="flowPhase" min="0" max="100" value="0" aria-label="ColorFlow 流动相位"><div class="anim-row"><label for="flowFrames">动画帧数</label><input id="flowFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="flowAnimSeq" class="btn">生成动画帧</button></div></div></div><div class="settings-group" id="toneEditor"><div class="sub-head"><label>色彩调整</label><button type="button" class="text-btn" id="toneReset">复位</button></div><div class="transform-row"><span>明度</span><input type="range" id="layerBrightness" min="-100" max="100" value="0" aria-label="明度"><output id="layerBrightnessOut">0%</output></div><div class="transform-row"><span>对比度</span><input type="range" id="layerContrast" min="-100" max="100" value="0" aria-label="对比度"><output id="layerContrastOut">0%</output></div><div class="transform-row"><span>饱和度</span><input type="range" id="layerSaturation" min="-100" max="100" value="0" aria-label="饱和度"><output id="layerSaturationOut">0%</output></div></div><div class="settings-group"><label for="blend">混合模式</label><div class="select-wrap"><select id="blend"></select><i data-i="down"></i></div></div><div class="settings-group" id="transformEditor"><div class="sub-head"><label>位置与变换</label><button type="button" class="text-btn" id="transformReset">复位</button></div><div class="transform-row"><span>缩放</span><input type="range" id="layerScale" min="25" max="200" value="100"><output id="layerScaleOut">100%</output></div><div class="transform-row"><span>旋转</span><input type="range" id="layerRotate" min="-180" max="180" value="0"><output id="layerRotateOut">0°</output></div><div class="transform-coords"><label>X <input type="number" id="layerX" step="1" value="0"></label><label>Y <input type="number" id="layerY" step="1" value="0"></label></div></div><div class="settings-group"><div class="sub-head"><label for="opacity">不透明度</label><output id="opacityOut"></output></div><input type="range" id="opacity" min="0" max="100"></div></div><div id="baseNote" hidden>添加图层或导入图片以开始编辑。</div></article>
@@ -5310,7 +5313,8 @@ const paths = {
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0z',
  off:'m3 3 18 18M9 5.5a12 12 0 0 1 3-.5c6 0 10 7 10 7a21 21 0 0 1-3 3.8M6 7.5A23 23 0 0 0 2 12s4 7 10 7c1.6 0 3.1-.5 4.5-1.2',
  unlock:'M6 10h12v11H6zM8 10V7a4 4 0 0 1 7.5-2',lock:'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3',monitor:'M2 3h20v14H2zM12 17v4m-5 0h10',
- check:'m5 12 4 4L19 6',x:'m5 5 14 14m0-14L5 19',play:'M7 4v16l13-8z',film:'M3 5h18v14H3zM3 9h18M3 15h18M7 5v14M17 5v14',focus:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z',select:'M4 4h16v16H4z',cut:'M6 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 8l12 10M8 16l12-10',paste:'M9 3h6v3H9zM7 5H4v16h16V5h-3M8 12h8M8 16h5',fill:'m3 12 8-8 9 9-8 8zM7 2l8 8M4 13h14m3 2s-3 4-1 5c3 1 3-2 1-5z'
+ check:'m5 12 4 4L19 6',x:'m5 5 14 14m0-14L5 19',play:'M7 4v16l13-8z',film:'M3 5h18v14H3zM3 9h18M3 15h18M7 5v14M17 5v14',focus:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z',select:'M4 4h16v16H4z',cut:'M6 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 8l12 10M8 16l12-10',paste:'M9 3h6v3H9zM7 5H4v16h16V5h-3M8 12h8M8 16h5',fill:'m3 12 8-8 9 9-8 8zM7 2l8 8M4 13h14m3 2s-3 4-1 5c3 1 3-2 1-5z',
+ mergeDown:'M12 3v12m-4-4 4 4 4-4M4 21h16',mergeVisible:'m4 8 8-4 8 4-8 4zM4 12l8 4 8-4M12 16v6m-3-3 3 3 3-3'
 };
 function icon(name){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
@@ -5519,6 +5523,7 @@ function renderLayers(){
  const current=active(),idx=board.layers.indexOf(current);
  for(const id of ['duplicate','remove'])$(id).disabled=!current||current.locked;
  $('up').disabled=!canMove(idx,1);$('down').disabled=!canMove(idx,-1);$('reset').disabled=!current||current.locked;
+ $('mergeDown').disabled=!canMergeDown();$('mergeVisible').disabled=!canMergeVisible();
 }
 function canMove(index,delta){
  const layer=board.layers[index],neighbor=board.layers[index+delta];return layer&&!layer.locked&&neighbor&&!neighbor.locked;
@@ -5734,6 +5739,69 @@ $('remove').onclick=()=>{const layer=active();if(!layer||layer.locked)return;
 function move(delta){const idx=board.layers.indexOf(active());if(!canMove(idx,delta))return;const dest=idx+delta;
  [board.layers[idx],board.layers[dest]]=[board.layers[dest],board.layers[idx]];refresh()}
 $('up').onclick=()=>move(1);$('down').onclick=()=>move(-1);
+function imageLayerFrom(canvas,name){
+ const layer=makeLayer(name,'银盐黑白','source-over',100);
+ layer.kind='pixels';layer.mapped=layer.original.mapped=false;
+ layer.asset=canvasAsset(canvas,name);
+ return layer;
+}
+function mergeReady(){return !!board&&!board.sprite&&!board.comparing&&!board.maskPreviewId}
+function canMergeDown(){
+ if(!mergeReady())return false;
+ const index=board.layers.indexOf(active()),upper=board.layers[index],lower=board.layers[index-1];
+ if(index<1||!upper||!lower)return false;
+ if(upper.locked||lower.locked||!upper.visible||!lower.visible)return false;
+ if(upper.mode==='clip'&&lower.mode==='clip')return false;
+ return !isEffectMask(upper)&&!isEffectMask(lower);
+}
+function canMergeVisible(){
+ if(!mergeReady())return false;
+ return board.layers.filter(layer=>layer.visible&&!layer.locked).length>1;
+}
+function opaqueRaster(layer){
+ if(!layer.asset?.image||layer.mode!=='source-over'||layer.opacity!==100)return false;
+ if((Number(layer.scale)||1)!==1||(Number(layer.rotation)||0)!==0||layer.offsetX||layer.offsetY)return false;
+ const image=layer.asset.image;
+ if(image.width<board.width||image.height<frameHeight())return false;
+ const data=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
+ const step=Math.max(4,Math.floor(data.length/4096/4)*4);
+ for(let i=3;i<data.length;i+=step)if(data[i]<250)return false;
+ return true;
+}
+function mergeDown(){
+ if(!canMergeDown())return;
+ const index=board.layers.indexOf(active()),upper=board.layers[index],lower=board.layers[index-1];
+ const canvas=createCanvas(board.width,frameHeight());
+ // Mapping layers sample the backdrop, and translucent layers let it show through,
+ // so a pair rendered on its own would lose what sits underneath. Bake the stack
+ // they actually see whenever the lower layer cannot stand on its own.
+ const sampled=lower.mapped||lower.mode!=='source-over'||Number(lower.opacity)!==100||!opaqueRaster(lower);
+ if(sampled)composeFrame(canvas,{...board,layers:board.layers.slice(0,index+1),height:frameHeight()});
+ else composeFrame(canvas,{...board,layers:[lower,upper],height:frameHeight()});
+ const merged=imageLayerFrom(canvas,lower.name);
+ if(!sampled){merged.mode=lower.mode;merged.opacity=lower.opacity}
+ board.layers.splice(index-1,2,merged);board.selected=merged.id;
+ board.status='已向下合并「'+upper.name+'」';
+ refresh();
+}
+function mergeVisible(){
+ if(!canMergeVisible())return;
+ const layers=board.layers,merging=layers.map((layer,index)=>({layer,index})).filter(({layer})=>layer.visible&&!layer.locked);
+ const top=Math.max(...merging.map(({index})=>index));
+ const canvas=createCanvas(board.width,frameHeight());
+ composeFrame(canvas,{...board,layers:layers.slice(0,top+1),height:frameHeight()});
+ const merged=imageLayerFrom(canvas,layers[top].name+' 合并'),next=[];
+ for(let i=0;i<layers.length;i++){
+  if(i===top)next.push(merged);
+  if(layers[i].visible&&!layers[i].locked)continue;
+  next.push(layers[i]);
+ }
+ board.layers=next;board.selected=merged.id;
+ const kept=layers.filter(layer=>layer.visible&&layer.locked).length;
+ board.status='已合并 '+merging.length+' 个可见图层'+(kept?'（保留 '+kept+' 个锁定图层）':'');
+ refresh();
+}
+$('mergeDown').onclick=mergeDown;$('mergeVisible').onclick=mergeVisible;
 $('reset').onclick=()=>{const l=active();if(!l||l.locked)return;if(isEffectMask(l)){resetEffectMask();return}if(isEffect(l)){resetStripe();return}Object.assign(l,l.original,{brightness:0,contrast:0,saturation:0,colors:[...byName(l.original.preset).colors]});revealPreset(l);refresh()};
 $('reverse').onclick=()=>{const l=active();l.colors.reverse();l.preset=null;refresh()};
 $('mapping').onchange=e=>{active().mapped=e.target.checked;refresh()};

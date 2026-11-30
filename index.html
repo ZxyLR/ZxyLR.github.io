@@ -2106,6 +2106,9 @@ input[type="checkbox"]:checked::after {
   text-align: right;
 }
 
+#toneEditor .transform-row span { width: 40px; flex: 0 0 auto; }
+#toneEditor .transform-row output { min-width: 42px; font-variant-numeric: tabular-nums; }
+
 .transform-coords {
   display: flex;
   gap: 7px;
@@ -3871,7 +3874,7 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 <article class="panel layer-panel"><div class="panel-head"><div class="title"><i data-i="layers"></i><h2>图层</h2><span class="count" id="layerCount"></span></div><div class="add-actions"><button class="text-btn spectrum-add" id="addRainbow" title="选择渐变素材或编辑 ColorFlow 网格，应用为剪辑蒙版" aria-haspopup="dialog"><span class="spectrum-dot"></span>渐变图库</button><button class="text-btn spectrum-add" id="addBackdrop" title="生成极光、波浪、网格等程序化背景" aria-haspopup="dialog"><span class="bg-dot"></span>背景生成</button><button class="text-btn spectrum-add" id="addMask" title="添加 Effect Mask 蒙版图层" aria-label="添加 Effect Mask 蒙版图层" aria-haspopup="dialog" aria-controls="maskDialog"><span class="mask-dot"></span></button><button class="icon bordered" id="add" title="新建透明图层" aria-label="新建透明图层"><i data-i="plus"></i></button></div></div><div id="layerList" class="layer-list"></div><div class="layer-tools"><button class="text-btn" id="duplicate"><i data-i="copy"></i>复制图层</button><div><button class="icon" id="up" aria-label="上移图层" title="上移图层"><i data-i="up"></i></button><button class="icon" id="down" aria-label="下移图层" title="下移图层"><i data-i="down"></i></button><button class="icon" id="remove" aria-label="删除图层" title="删除图层"><i data-i="trash"></i></button></div></div></article>
 <article class="panel properties"><div class="panel-head"><div class="title"><i data-i="sliders"></i><h2>图层属性</h2></div><button class="icon" id="reset" title="重置图层属性" aria-label="重置图层属性"><i data-i="reset"></i></button></div><div id="propBody" class="prop-body"><div class="sub-head"><strong>图层图像</strong><button id="layerImport" class="text-btn"><i data-i="upload"></i><span>导入图片</span></button></div><div id="sourceName" class="source-name"></div><section id="beamPanel" hidden><div class="sub-head"><strong>白色光带</strong><button type="button" class="text-btn" id="beamReset">重置参数</button></div><div id="beamFields"></div><div class="stripe-foot"><button type="button" id="beamSave" class="text-btn">保存为预设</button></div></section><section id="stripePanel" hidden><div class="sub-head"><strong>斜纹效果</strong><button class="text-btn" id="stripeReset">重置参数</button></div>
 <label class="stripe-mode">应用方式 <select id="stripeUse"><option value="texture">黑白纹理</option><option value="alpha">透明度蒙版（黑隐白显）</option></select></label>
-<div id="stripeFields"></div><div class="stripe-foot"><label><input type="checkbox" id="stripeInvert"> 黑白反转</label><button class="text-btn" id="stripeSave">保存为预设</button></div></section><section id="maskPanel" class="mask-panel" hidden><div class="sub-head"><strong>Effect Mask</strong><button type="button" class="text-btn" id="maskReset">重置参数</button></div><label class="stripe-mode">蒙版类型 <select id="maskType" aria-label="蒙版类型"></select></label><label class="stripe-mode">应用方式 <select id="maskUse" aria-label="蒙版应用方式"><option value="mask">透明度蒙版（黑隐白显）</option><option value="texture">黑白纹理（按混合模式）</option></select></label><div id="maskFields"></div><div class="stripe-foot"><label><input type="checkbox" id="maskInvert"> 黑白反转</label><button type="button" class="text-btn" id="maskPreview" aria-pressed="false"><i data-i="monitor"></i>独立预览</button></div></section><div id="gradientEditor"><div class="sub-head"><label class="map-toggle"><input id="mapping" type="checkbox">渐变映射</label><button class="text-btn" id="reverse"><i data-i="reverse"></i>反转</button></div><div class="ramp" id="ramp"></div><div class="ramp-label"><span>阴影</span><span>高光</span></div><div class="gradient-actions"><button class="text-btn" id="gradientCss" type="button"><i data-i="copy"></i>复制 CSS</button><button class="text-btn" id="gradientSvg" type="button"><i data-i="download"></i>导出 SVG</button></div></div><div id="spectrumEditor" hidden><strong>RGB 彩虹色谱</strong><div class="spectrum-strip"></div><label for="colorRange">色彩范围</label><select id="colorRange"><option value="hue">连续彩虹色相</option><option value="rgb">完整 RGB 色域 · 24 位</option></select><div class="settings-group"><label for="angle">渐变方向</label><select id="angle"></select></div><div class="spectrum-anim"><div class="sub-head"><label for="phase">流动相位</label><output id="phaseOut">0%</output></div><input type="range" id="phase" min="0" max="100" value="0" aria-label="流动相位"><div class="anim-row"><label for="animFrames">动画帧数</label><input id="animFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="animSeq" class="btn">生成动画帧</button></div></div></div><div id="flowAnimEditor" hidden><strong>ColorFlow 渐变动画</strong><p class="anim-help">生成逐帧序列后，可用预览窗口导出 GIF 或 WebM。</p><div class="spectrum-anim"><div class="sub-head"><label for="flowPhase">流动相位</label><output id="flowPhaseOut">0%</output></div><input type="range" id="flowPhase" min="0" max="100" value="0" aria-label="ColorFlow 流动相位"><div class="anim-row"><label for="flowFrames">动画帧数</label><input id="flowFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="flowAnimSeq" class="btn">生成动画帧</button></div></div></div><div class="settings-group"><label for="blend">混合模式</label><div class="select-wrap"><select id="blend"></select><i data-i="down"></i></div></div><div class="settings-group" id="transformEditor"><div class="sub-head"><label>位置与变换</label><button type="button" class="text-btn" id="transformReset">复位</button></div><div class="transform-row"><span>缩放</span><input type="range" id="layerScale" min="25" max="200" value="100"><output id="layerScaleOut">100%</output></div><div class="transform-row"><span>旋转</span><input type="range" id="layerRotate" min="-180" max="180" value="0"><output id="layerRotateOut">0°</output></div><div class="transform-coords"><label>X <input type="number" id="layerX" step="1" value="0"></label><label>Y <input type="number" id="layerY" step="1" value="0"></label></div></div><div class="settings-group"><div class="sub-head"><label for="opacity">不透明度</label><output id="opacityOut"></output></div><input type="range" id="opacity" min="0" max="100"></div></div><div id="baseNote" hidden>添加图层或导入图片以开始编辑。</div></article>
+<div id="stripeFields"></div><div class="stripe-foot"><label><input type="checkbox" id="stripeInvert"> 黑白反转</label><button class="text-btn" id="stripeSave">保存为预设</button></div></section><section id="maskPanel" class="mask-panel" hidden><div class="sub-head"><strong>Effect Mask</strong><button type="button" class="text-btn" id="maskReset">重置参数</button></div><label class="stripe-mode">蒙版类型 <select id="maskType" aria-label="蒙版类型"></select></label><label class="stripe-mode">应用方式 <select id="maskUse" aria-label="蒙版应用方式"><option value="mask">透明度蒙版（黑隐白显）</option><option value="texture">黑白纹理（按混合模式）</option></select></label><div id="maskFields"></div><div class="stripe-foot"><label><input type="checkbox" id="maskInvert"> 黑白反转</label><button type="button" class="text-btn" id="maskPreview" aria-pressed="false"><i data-i="monitor"></i>独立预览</button></div></section><div id="gradientEditor"><div class="sub-head"><label class="map-toggle"><input id="mapping" type="checkbox">渐变映射</label><button class="text-btn" id="reverse"><i data-i="reverse"></i>反转</button></div><div class="ramp" id="ramp"></div><div class="ramp-label"><span>阴影</span><span>高光</span></div><div class="gradient-actions"><button class="text-btn" id="gradientCss" type="button"><i data-i="copy"></i>复制 CSS</button><button class="text-btn" id="gradientSvg" type="button"><i data-i="download"></i>导出 SVG</button></div></div><div id="spectrumEditor" hidden><strong>RGB 彩虹色谱</strong><div class="spectrum-strip"></div><label for="colorRange">色彩范围</label><select id="colorRange"><option value="hue">连续彩虹色相</option><option value="rgb">完整 RGB 色域 · 24 位</option></select><div class="settings-group"><label for="angle">渐变方向</label><select id="angle"></select></div><div class="spectrum-anim"><div class="sub-head"><label for="phase">流动相位</label><output id="phaseOut">0%</output></div><input type="range" id="phase" min="0" max="100" value="0" aria-label="流动相位"><div class="anim-row"><label for="animFrames">动画帧数</label><input id="animFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="animSeq" class="btn">生成动画帧</button></div></div></div><div id="flowAnimEditor" hidden><strong>ColorFlow 渐变动画</strong><p class="anim-help">生成逐帧序列后，可用预览窗口导出 GIF 或 WebM。</p><div class="spectrum-anim"><div class="sub-head"><label for="flowPhase">流动相位</label><output id="flowPhaseOut">0%</output></div><input type="range" id="flowPhase" min="0" max="100" value="0" aria-label="ColorFlow 流动相位"><div class="anim-row"><label for="flowFrames">动画帧数</label><input id="flowFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="flowAnimSeq" class="btn">生成动画帧</button></div></div></div><div class="settings-group" id="toneEditor"><div class="sub-head"><label>色彩调整</label><button type="button" class="text-btn" id="toneReset">复位</button></div><div class="transform-row"><span>明度</span><input type="range" id="layerBrightness" min="-100" max="100" value="0" aria-label="明度"><output id="layerBrightnessOut">0%</output></div><div class="transform-row"><span>对比度</span><input type="range" id="layerContrast" min="-100" max="100" value="0" aria-label="对比度"><output id="layerContrastOut">0%</output></div><div class="transform-row"><span>饱和度</span><input type="range" id="layerSaturation" min="-100" max="100" value="0" aria-label="饱和度"><output id="layerSaturationOut">0%</output></div></div><div class="settings-group"><label for="blend">混合模式</label><div class="select-wrap"><select id="blend"></select><i data-i="down"></i></div></div><div class="settings-group" id="transformEditor"><div class="sub-head"><label>位置与变换</label><button type="button" class="text-btn" id="transformReset">复位</button></div><div class="transform-row"><span>缩放</span><input type="range" id="layerScale" min="25" max="200" value="100"><output id="layerScaleOut">100%</output></div><div class="transform-row"><span>旋转</span><input type="range" id="layerRotate" min="-180" max="180" value="0"><output id="layerRotateOut">0°</output></div><div class="transform-coords"><label>X <input type="number" id="layerX" step="1" value="0"></label><label>Y <input type="number" id="layerY" step="1" value="0"></label></div></div><div class="settings-group"><div class="sub-head"><label for="opacity">不透明度</label><output id="opacityOut"></output></div><input type="range" id="opacity" min="0" max="100"></div></div><div id="baseNote" hidden>添加图层或导入图片以开始编辑。</div></article>
 </aside></main><footer><span><b class="status-dot"></b><span id="status" role="status">工作台就绪</span></span><span class="foot-meta"><i data-i="monitor"></i>sRGB <b>·</b> 8 bit <b>·</b> 本地处理 <b>·</b> 自动保存</span></footer>
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
   <div class="dialog-head">
@@ -5418,7 +5421,7 @@ const demoURL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const gradient=(colors,angle=90)=>'linear-gradient('+angle+'deg,'+colors.join(',')+')';
 function makeLayer(name,preset='暮光紫霞',mode='source-over',opacity=100){
- const original={preset,mode,opacity,mapped:true};
+ const original={preset,mode,opacity,mapped:true,brightness:0,contrast:0,saturation:0};
  return {id:uid(),name,...original,colors:[...byName(preset).colors],original,visible:true,locked:false,isBase:false,asset:null};
 }
 function makeBase(){
@@ -5426,6 +5429,9 @@ function makeBase(){
  layer.isBase=true;layer.locked=true;layer.mapped=false;layer.original.mapped=false;
  return layer;
 }
+const TONE_KEYS=['brightness','contrast','saturation'];
+const toneInputId=key=>'layer'+key[0].toUpperCase()+key.slice(1);
+const toneOutputId=key=>toneInputId(key)+'Out';
 let board,boards=[],frame=0,db=null,importTarget=null,exportBoard=null,exportRatio=0;
 function newBoard(number,demo=false){
  const base=makeBase(), layers=[base];
@@ -5588,6 +5594,7 @@ function renderProperties(){
  const canTransform=!!layer.asset&&!['spectrum','flow','effectMask'].includes(layer.kind);
  $('transformEditor').hidden=!canTransform;
  if(canTransform){const scalePct=Math.round((Number(layer.scale)||1)*100),rot=Math.round(Number(layer.rotation)||0);$('layerScale').value=scalePct;$('layerScaleOut').value=scalePct+'%';$('layerRotate').value=rot;$('layerRotateOut').value=rot+'°';$('layerX').value=Number(layer.offsetX)||0;$('layerY').value=Number(layer.offsetY)||0;const locked=!!layer.locked;$('layerScale').disabled=$('layerRotate').disabled=$('layerX').disabled=$('layerY').disabled=$('transformReset').disabled=locked;}
+ for(const key of TONE_KEYS){const input=$(toneInputId(key)),value=Math.round(Number(layer[key])||0);input.value=value;input.disabled=false;$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';}
 }
 function gradientCssText(layer){
  const count=layer.colors.length;
@@ -5727,11 +5734,16 @@ $('remove').onclick=()=>{const layer=active();if(!layer||layer.locked)return;
 function move(delta){const idx=board.layers.indexOf(active());if(!canMove(idx,delta))return;const dest=idx+delta;
  [board.layers[idx],board.layers[dest]]=[board.layers[dest],board.layers[idx]];refresh()}
 $('up').onclick=()=>move(1);$('down').onclick=()=>move(-1);
-$('reset').onclick=()=>{const l=active();if(!l||l.locked)return;if(isEffectMask(l)){resetEffectMask();return}if(isEffect(l)){resetStripe();return}Object.assign(l,l.original,{colors:[...byName(l.original.preset).colors]});revealPreset(l);refresh()};
+$('reset').onclick=()=>{const l=active();if(!l||l.locked)return;if(isEffectMask(l)){resetEffectMask();return}if(isEffect(l)){resetStripe();return}Object.assign(l,l.original,{brightness:0,contrast:0,saturation:0,colors:[...byName(l.original.preset).colors]});revealPreset(l);refresh()};
 $('reverse').onclick=()=>{const l=active();l.colors.reverse();l.preset=null;refresh()};
 $('mapping').onchange=e=>{active().mapped=e.target.checked;refresh()};
 $('blend').onchange=e=>{const l=active();if(!l)return;if(isEffectMask(l)){if(e.target.value==='clip'){l.effectMask.use='mask';l.mode='clip'}else{l.effectMask.use='texture';l.maskBlend=e.target.value;l.mode=e.target.value}}else l.mode=e.target.value;refresh()};
 $('opacity').oninput=e=>{active().opacity=Number(e.target.value);setOpacityDisplay();renderLayers();schedule();saveLater(board)};
+for(const key of TONE_KEYS){
+ const input=$(toneInputId(key));
+ input.oninput=()=>{const layer=active();if(!layer)return;layer[key]=Math.max(-100,Math.min(100,Number(input.value)||0));const value=layer[key];$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';schedule();saveLater(board)};
+}
+$('toneReset').onclick=()=>{const layer=active();if(!layer)return;for(const key of TONE_KEYS)layer[key]=0;renderProperties();schedule();saveLater(board)};
 $('prev').onclick=()=>{board.page--;renderPresets();saveLater(board)};$('next').onclick=()=>{board.page++;renderPresets();saveLater(board)};
 function createCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function lookup(colors){
@@ -5888,6 +5900,37 @@ function paintSpectrumLayer(ctx,layer,w,h){
  }
  if(layer.mapped){const data=ctx.getImageData(0,0,w,h);remap(data.data,layer.colors);ctx.putImageData(data,0,0)}
 }
+function layerTone(layer){
+ const b=Number(layer?.brightness)||0,c=Number(layer?.contrast)||0,s=Number(layer?.saturation)||0;
+ return (b||c||s)?{b:1+b/100,c:1+c/100,s:1+s/100}:null;
+}
+function toneFilterCss(layer){
+ const tone=layerTone(layer);
+ return tone?('brightness('+tone.b+') contrast('+tone.c+') saturate('+tone.s+')'):'';
+}
+const toneLutCache=new Map();
+// Fallback for engines without ctx.filter: adjust the layer surface in place.
+function applyTone(canvas,layer){
+ const tone=layerTone(layer);if(!tone)return;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
+ const key=tone.b+'|'+tone.c;
+ let lut=toneLutCache.get(key);
+ if(!lut){
+  lut=new Uint8ClampedArray(256);
+  for(let i=0;i<256;i++)lut[i]=Math.max(0,Math.min(255,((i*tone.b)-128)*tone.c+128));
+  if(toneLutCache.size>24)toneLutCache.clear();
+  toneLutCache.set(key,lut);
+ }
+ const s=tone.s;
+ for(let i=0;i<d.length;i+=4){
+  if(!d[i+3])continue;
+  const r=lut[d[i]],g=lut[d[i+1]],b=lut[d[i+2]];
+  const l=0.2126*r+0.7152*g+0.0722*b;
+  d[i]=l+(r-l)*s;d[i+1]=l+(g-l)*s;d[i+2]=l+(b-l)*s;
+ }
+ ctx.putImageData(image,0,0);
+}
 function composeFrame(canvas,b,original=false){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.clearRect(0,0,w,h);
@@ -5942,8 +5985,15 @@ function composeFrame(canvas,b,original=false){
    paint.save();paint.globalCompositeOperation=alphaMask?'destination-in':'source-atop';paint.globalAlpha=alphaMask?1:clip.opacity/100;
    paint.drawImage(clipped,0,0);paint.restore();
   }
+  // Colour adjustments ride on the blend draw: the compositor filters the
+  // layer surface on the way in, so no extra full-canvas pass is needed.
+  const toneCss=toneFilterCss(layer),filterable='filter' in ctx;
+  if(toneCss&&!filterable)applyTone(surface,layer);
+  ctx.save();
+  if(toneCss&&filterable)ctx.filter=toneCss;
   if(hasMaskedSource(b.layers,layerIndex,layer))blendWithinCoverage(ctx,surface,layer);
   else blend(ctx,surface,layer);
+  ctx.restore();
   if(coverage){const result=ctx.getImageData(0,0,w,h);
    for(let k=3,p=0;k<result.data.length;k+=4,p++)result.data[k]=coverage[p];
    ctx.putImageData(result,0,0);

@@ -6215,10 +6215,10 @@ function targetFor(base=false){
 function pickImage(target){importTarget=target;$('file').click()}
 $('import').onclick=()=>pickImage({createWorkspace:true});
 $('emptyCanvas').onclick=()=>pickImage(targetFor(true));
-$('layerImport').onclick=()=>pickImage(targetFor());
+$('layerImport').onclick=()=>pickImage({...targetFor(),replace:true});
 async function importFile(file,target){
  if(!file)return;
- const {board:b,layer,createWorkspace}=target,epoch=projectEpoch;
+ const {board:b,layer,createWorkspace,replace}=target,epoch=projectEpoch;
  let gifImport=false;
  // A late decode belongs to the initiating layer, even after switching workspaces.
  const slots=layer?imports:baseSlot,key=layer||b||target,token=Symbol();slots.set(key,token);
@@ -6239,7 +6239,9 @@ async function importFile(file,target){
   let dest=layer;
   if(!dest){dest=makeBase();b.layers.unshift(dest);b.selected=dest.id}
   dest.asset=asset;dest.visible=true;
-  addImportLayers(b,dest);
+  // "Import image" inside 图层属性 replaces that layer's image. The gradient
+  // stack (rainbow clip + luminosity copy) only belongs to a brand-new import.
+  if(!replace)addImportLayers(b,dest);
   b.comparing=false;b.status=asset.name+' 已导入「'+dest.name+'」';
   if(board===b)refresh(false);saveLater(b);
  }catch(error){

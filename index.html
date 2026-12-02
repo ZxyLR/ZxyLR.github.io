@@ -5522,6 +5522,7 @@ function makeBase(){
 const TONE_KEYS=['brightness','contrast','saturation'];
 const toneInputId=key=>'layer'+key[0].toUpperCase()+key.slice(1);
 const toneOutputId=key=>toneInputId(key)+'Out';
+const transformSection=$('transformEditor'),propBody=$('propBody');if(transformSection&&propBody)propBody.insertBefore(transformSection,$('beamPanel')||null);
 let board,boards=[],frame=0,db=null,importTarget=null,exportBoard=null,exportRatio=0;
 function newBoard(number,demo=false){
  const base=makeBase(), layers=[base];
@@ -5696,7 +5697,7 @@ function renderProperties(){
  });
  const canGradient=!!layer.colors?.length&&layer.mapped&&!['spectrum','flow','pixels'].includes(layer.kind)&&!mask;
  $('gradientCss').disabled=$('gradientSvg').disabled=!canGradient;
- const canTransform=!!layer.asset&&!['spectrum','flow','effectMask'].includes(layer.kind);
+ const canTransform=!!layer;
  $('transformEditor').hidden=!canTransform;
  if(canTransform){const scalePct=Math.round((Number(layer.scale)||1)*100),rot=Math.round(Number(layer.rotation)||0);$('layerScale').value=scalePct;$('layerScaleOut').value=scalePct+'%';$('layerRotate').value=rot;$('layerRotateOut').value=rot+'°';$('layerX').value=Number(layer.offsetX)||0;$('layerY').value=Number(layer.offsetY)||0;const locked=!!layer.locked;$('layerScale').disabled=$('layerRotate').disabled=$('layerX').disabled=$('layerY').disabled=$('transformReset').disabled=locked;}
  for(const key of TONE_KEYS){const input=$(toneInputId(key)),value=Math.round(Number(layer[key])||0);input.value=value;input.disabled=false;$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';}
@@ -6047,7 +6048,7 @@ function paintFlowLayer(ctx,layer,w,h){
  const motion=typeof layer.motion==='number'&&layer.asset?.image;
  let mx=0,my=0,ms=1;
  if(motion){ms=1.24;mx=Math.floor((w-w*ms)/2)+Math.cos(layer.motion)*w*.06+layerShift(layer,'offsetX');my=Math.floor((h-h*ms)/2)+Math.sin(layer.motion)*h*.04+layerShift(layer,'offsetY');ctx.drawImage(layer.asset.image,mx,my,w*ms,h*ms);}
- else raster(ctx,layer,w,h);
+ else {const image=stroke?.layer===layer?stroke.surface:layer.asset?.image;if(image)drawNative(ctx,image,w,h,layerShift(layer,'offsetX'),layerShift(layer,'offsetY'));}
  if(layer.flowAlpha){
   const mask=createCanvas(w,h),mctx=mask.getContext('2d');
   if(motion)mctx.drawImage(layer.flowAlpha.image,mx,my,w*ms,h*ms);
@@ -6062,8 +6063,8 @@ function paintSpectrumLayer(ctx,layer,w,h){
  if(dx||dy||fw!==w||fh!==h){
   const field=createCanvas(fw,fh);paintSpectrum(field.getContext('2d'),layer,fw,fh);ctx.drawImage(field,dx,dy);
  }else paintSpectrum(ctx,layer,w,h);
- if(layer.asset){
-  const mask=createCanvas(w,h);raster(mask.getContext('2d'),layer,w,h);
+ if(layer.asset&&layer.asset.image){
+  const mask=createCanvas(w,h);drawNative(mask.getContext('2d'),layer.asset.image,w,h,layerShift(layer,'offsetX'),layerShift(layer,'offsetY'));
   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.restore();
  }
  if(layer.mapped){const data=ctx.getImageData(0,0,w,h);remap(data.data,layer.colors);ctx.putImageData(data,0,0)}
@@ -6099,6 +6100,19 @@ function applyTone(canvas,layer){
  }
  ctx.putImageData(image,0,0);
 }
+function warpLayerSurface(source,layer,w,h,shiftContent=false){
+  const scale=Math.max(.01,Number(layer.scale)||1),rotation=Number(layer.rotation)||0;
+  const ox=layerShift(layer,'offsetX'),oy=layerShift(layer,'offsetY');
+  if(scale===1&&rotation===0&&(!shiftContent||(!ox&&!oy)))return source;
+  const out=createCanvas(w,h),ctx=out.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.translate(w/2+ox,h/2+oy);
+  ctx.rotate(rotation*Math.PI/180);
+  ctx.scale(scale,scale);
+  ctx.translate(shiftContent?-w/2:-(w/2+ox),shiftContent?-h/2:-(h/2+oy));
+  ctx.drawImage(source,0,0);
+  return out;
+}
 function composeFrame(canvas,b,original=false){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.clearRect(0,0,w,h);
@@ -6114,12 +6128,13 @@ function composeFrame(canvas,b,original=false){
    if(!layer.visible||!layer.opacity)continue;
    const maskCanvas=createCanvas(w,h);
    paintEffectMask(maskCanvas.getContext('2d'),layer,w,h,true,ctx.canvas);
-   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=1;ctx.drawImage(maskCanvas,0,0);ctx.restore();
+   const maskSurface=warpLayerSurface(maskCanvas,layer,w,h,true);
+   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=1;ctx.drawImage(maskSurface,0,0);ctx.restore();
    continue;
   }
   if(layer.mode==='clip'||!layer.visible||!layer.opacity)continue;
   paint.clearRect(0,0,w,h);
-  let coverage=null;
+  let coverage=null,usesRaster=false;
   if(layer.kind==='beam'){
    const backdrop=ctx.getImageData(0,0,w,h),pixels=backdrop.data;
    coverage=new Uint8Array(w*h);
@@ -6129,7 +6144,7 @@ function composeFrame(canvas,b,original=false){
   }else if(layer.kind==='spectrum')paintSpectrumLayer(paint,layer,w,h);
   else if(layer.kind==='flow')paintFlowLayer(paint,layer,w,h);
   else if(layer.kind==='effectMask')paintEffectMask(paint,layer,w,h,layer.effectMask?.use==='mask',layer.effectMask?.use==='mask'?null:ctx.canvas);
-  else if(layer.asset||stroke?.layer===layer){
+  else if(layer.asset||stroke?.layer===layer){usesRaster=true;
    raster(paint,layer,w,h);
    if(layer.mapped){const data=paint.getImageData(0,0,w,h);remap(data.data,layer.colors);paint.putImageData(data,0,0)}
   }else if(layer.mapped&&!layer.isBase&&layer.kind!=='pixels'){
@@ -6149,18 +6164,20 @@ function composeFrame(canvas,b,original=false){
     paintFlowLayer(clipCtx,clip,w,h);
    }else if(clip.kind==='effectMask')paintEffectMask(clipCtx,clip,w,h,clip.effectMask?.use==='mask',clip.effectMask?.use==='mask'?null:ctx.canvas);
    else paintSpectrumLayer(clipCtx,clip,w,h);
+   const clipSurface=warpLayerSurface(clipped,clip,w,h,clip.kind==='effectMask');
    const alphaMask=(clip.kind==='stripe'&&clip.effectUse==='alpha')||(clip.kind==='effectMask'&&clip.effectMask?.use==='mask');
    paint.save();paint.globalCompositeOperation=alphaMask?'destination-in':'source-atop';paint.globalAlpha=alphaMask?1:clip.opacity/100;
-   paint.drawImage(clipped,0,0);paint.restore();
+   paint.drawImage(clipSurface,0,0);paint.restore();
   }
+  const layerSurface=usesRaster?surface:warpLayerSurface(surface,layer,w,h,layer.kind==='effectMask');
   // Colour adjustments ride on the blend draw: the compositor filters the
   // layer surface on the way in, so no extra full-canvas pass is needed.
   const toneCss=toneFilterCss(layer),filterable='filter' in ctx;
-  if(toneCss&&!filterable)applyTone(surface,layer);
+  if(toneCss&&!filterable)applyTone(layerSurface,layer);
   ctx.save();
   if(toneCss&&filterable)ctx.filter=toneCss;
-  if(hasMaskedSource(b.layers,layerIndex,layer))blendWithinCoverage(ctx,surface,layer);
-  else blend(ctx,surface,layer);
+  if(hasMaskedSource(b.layers,layerIndex,layer))blendWithinCoverage(ctx,layerSurface,layer);
+  else blend(ctx,layerSurface,layer);
   ctx.restore();
   if(coverage){const result=ctx.getImageData(0,0,w,h);
    for(let k=3,p=0;k<result.data.length;k+=4,p++)result.data[k]=coverage[p];
@@ -6649,7 +6666,8 @@ function paintMaskPreviewTile(canvas,layer,w,h,scene){
  ctx.fillStyle='#0e1015';ctx.fillRect(0,0,w,h);
  const maskCanvas=createCanvas(w,h);
  paintEffectMask(maskCanvas.getContext('2d'),layer,w,h,false,maskPreviewSource(scene,layer,w,h));
- ctx.drawImage(maskCanvas,0,0);
+ const maskSurface=warpLayerSurface(maskCanvas,layer,w,h,true);
+ ctx.drawImage(maskSurface,0,0);
 }
 function composeMaskPreview(canvas,b,layer){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;

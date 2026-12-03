@@ -3442,6 +3442,15 @@ dialog:not(#textStudio):not(#ptStudio){border-radius:var(--studio-radius);border
 dialog::backdrop{background:rgb(32 35 29 / .43)}
 dialog :is(.dialog-head,.fg-head,.bg-head) h2{font:650 18px/1.35 var(--studio-font);letter-spacing:-.02em}
 dialog .btn{border-radius:7px}dialog .btn.primary{background:var(--studio-ink);color:white}
+#createDialog .size-presets{display:block;margin:10px 0 0}
+#createDialog .size-presets-label{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;color:var(--studio-muted);font:550 10px/1.3 var(--studio-font);letter-spacing:.01em}
+#createDialog .size-presets-label small{color:var(--studio-muted);font:500 10px/1.3 var(--studio-font);letter-spacing:0;opacity:.78}
+#createDialog .size-preset-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#createDialog .size-preset{min-width:0;padding:6px 2px;border:1px solid var(--studio-line);border-radius:6px;background:var(--studio-paper);color:var(--studio-muted);font:550 10px/1.15 var(--studio-font);white-space:nowrap;box-shadow:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+#createDialog .size-preset:hover{background:#fff;color:var(--studio-ink);border-color:#c9ccc2}
+#createDialog .size-preset[aria-pressed="true"]{background:var(--studio-ink);color:#fff;border-color:var(--studio-ink)}
+#createDialog .size-preset:focus-visible{outline:2px solid var(--studio-ink);outline-offset:2px}
+#createDialog .size-tip{margin:8px 0 0;color:var(--studio-muted);font-size:11px;line-height:1.5}
 #ptStudio{padding:0;background:var(--studio-paper)}
 #ptStudio .ptLayout{padding:var(--studio-gap) var(--studio-gutter);gap:var(--studio-gap);max-width:1800px;margin:auto}
 #ptStudio #ptStage{border-radius:0;background:var(--studio-artboard)}
@@ -4102,7 +4111,7 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 <dialog id="playerDialog" class="sprite-dialog"><div class="dialog-head"><h2>精灵动画预览</h2><button class="icon" id="closePlayer" aria-label="关闭">×</button></div><div class="movie-window"><canvas id="frameWindow" aria-label="当前动画帧"></canvas></div><div class="movie-row"><output id="frameReadout"></output><label>单帧高度（px）<input id="sliceH" type="number" min="1" step="1" required></label></div><input id="scrubber" type="range" min="0" step="1" aria-label="帧进度"><div id="ticks" aria-label="帧刻度"></div><div class="movie-row"><button id="playFrames" class="btn">播放</button><label id="timingLabel" hidden>播放时序 <select id="timingMode"><option value="original">GIF 原始帧时长</option><option value="fixed">固定 FPS</option></select></label><label>FPS <input id="fps" min="1" max="100" type="number" step="1" required value="12"></label><button id="gifSave" class="btn primary">导出 GIF</button><button id="videoSave" class="btn">导出 WebM</button></div><div class="movie-row" id="sheetExports" hidden><button id="sheetSave" class="btn">导出精灵表 PNG</button><button id="sheetJson" class="btn">导出 JSON</button></div><p id="gifStatus" role="status"></p></dialog>
 <dialog id="resizeDialog" aria-labelledby="resizeTitle"><form id="resizeForm"><div class="dialog-head"><h2 id="resizeTitle">修改画布尺寸</h2><button type="button" class="icon" id="resizeCancel" aria-label="取消">×</button></div><div class="size-pair"><label>宽度<span><input id="resizeW" type="number" min="1" step="1" required> px</span></label><label><b id="resizeHeightLabel">高度</b><span><input id="resizeH" type="number" min="1" step="1" required> px</span></label></div><p id="resizeNote"></p><button class="btn primary" type="submit">应用尺寸</button></form></dialog>
 <dialog id="projectDialog" aria-labelledby="projectTitle" aria-describedby="projectNotice"><div class="dialog-head"><h2 id="projectTitle">导入项目</h2></div><p id="projectFileName"></p><p id="projectNotice" role="status"></p><div class="project-dialog-actions"><button type="button" id="cancelProject" class="btn" autofocus>取消</button><button type="button" id="confirmProject" class="btn primary" disabled>打开项目</button></div></dialog><dialog id="shareDialog" aria-labelledby="shareTitle"><div class="dialog-head"><h2 id="shareTitle">分享工作台</h2></div><p class="share-hint">链接包含当前全部工作台、图层和图片；对方打开后即可恢复。</p><textarea id="shareLink" readonly spellcheck="false" aria-label="分享链接"></textarea><p id="shareNote" role="status"></p><div class="project-dialog-actions"><button type="button" id="shareCopy" class="btn">复制链接</button><button type="button" id="shareClose" class="btn primary" autofocus>完成</button></div></dialog>
-<dialog id="workflowDialog" aria-labelledby="workflowTitle" aria-describedby="workflowNotice"><form id="workflowForm"><div class="dialog-head"><h2 id="workflowTitle"></h2></div><p id="workflowNotice" role="status"></p><div id="workflowChoices"></div><div class="stripe-foot"><button type="button" class="btn" id="workflowCancel" autofocus>取消</button><button type="submit" class="btn primary" id="workflowConfirm"></button></div></form></dialog><dialog id="stripeDialog" aria-labelledby="stripeDialogTitle"><form id="stripeForm"><div class="dialog-head"><h2 id="stripeDialogTitle">保存效果预设</h2></div><label for="stripeName">预设名称</label><input id="stripeName" required maxlength="80"><div class="stripe-foot"><button class="btn" type="button" id="stripeCancel">取消</button><button class="btn primary" type="submit">保存预设</button></div></form></dialog><dialog id="createDialog"><form id="createForm"><div class="dialog-head"><h2>新建工作台</h2><button type="button" id="cancelCreate" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div class="size-pair"><label for="newW">宽度<span><input id="newW" type="number" min="16" max="4096" step="16" value="32" required> px</span></label><label for="newH">高度<span><input id="newH" type="number" min="16" max="4096" step="16" value="32" required> px</span></label></div><p class="size-tip">每边 16–4096 px，以 16 px 为步长。</p><button type="submit" class="btn primary">创建工作台</button></form></dialog>
+<dialog id="workflowDialog" aria-labelledby="workflowTitle" aria-describedby="workflowNotice"><form id="workflowForm"><div class="dialog-head"><h2 id="workflowTitle"></h2></div><p id="workflowNotice" role="status"></p><div id="workflowChoices"></div><div class="stripe-foot"><button type="button" class="btn" id="workflowCancel" autofocus>取消</button><button type="submit" class="btn primary" id="workflowConfirm"></button></div></form></dialog><dialog id="stripeDialog" aria-labelledby="stripeDialogTitle"><form id="stripeForm"><div class="dialog-head"><h2 id="stripeDialogTitle">保存效果预设</h2></div><label for="stripeName">预设名称</label><input id="stripeName" required maxlength="80"><div class="stripe-foot"><button class="btn" type="button" id="stripeCancel">取消</button><button class="btn primary" type="submit">保存预设</button></div></form></dialog><dialog id="createDialog"><form id="createForm"><div class="dialog-head"><h2>新建工作台</h2><button type="button" id="cancelCreate" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div class="size-pair"><label for="newW">宽度<span><input id="newW" type="number" min="16" max="4096" step="16" value="32" required> px</span></label><label for="newH">高度<span><input id="newH" type="number" min="16" max="4096" step="16" value="32" required> px</span></label></div><div class="size-presets" role="group" aria-label="常用画布尺寸"><div class="size-presets-label"><span>常用尺寸</span><small>滚轮快速调节</small></div><div class="size-preset-grid"><button type="button" class="size-preset" data-size="16" aria-pressed="false" title="设为 16 × 16">16×16</button><button type="button" class="size-preset is-active" data-size="32" aria-pressed="true" title="设为 32 × 32">32×32</button><button type="button" class="size-preset" data-size="64" aria-pressed="false" title="设为 64 × 64">64×64</button><button type="button" class="size-preset" data-size="128" aria-pressed="false" title="设为 128 × 128">128×128</button><button type="button" class="size-preset" data-size="256" aria-pressed="false" title="设为 256 × 256">256×256</button><button type="button" class="size-preset" data-size="512" aria-pressed="false" title="设为 512 × 512">512×512</button></div></div><p class="size-tip">每边 16–4096 px，步长 16；滚轮快速调节，Shift 加速。</p><button type="submit" class="btn primary">创建工作台</button></form></dialog>
 <dialog id="exportDialog"><form id="exportForm"><div class="dialog-head"><h2>导出图片</h2><button class="icon" id="cancelExport" type="button" aria-label="关闭"><i data-i="x"></i></button></div><label for="format">文件格式</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select><div class="size-pair"><label for="outW">宽度<span><input id="outW" type="number" min="16" max="4096" step="1" value="32" required> px</span></label><label for="outH">高度<span><input id="outH" type="number" min="16" max="4096" step="1" value="32" required> px</span></label></div><div class="size-presets" role="group" aria-label="常用画幅"><button type="button" class="size-chip" data-ratio="1:1">1:1</button><button type="button" class="size-chip" data-ratio="16:9">16:9</button><button type="button" class="size-chip" data-ratio="9:16">9:16</button><button type="button" class="size-chip" data-ratio="4:5">4:5</button><label class="size-lock"><input type="checkbox" id="lockRatio">锁比例</label></div><p class="size-tip">每边 16–4096 px；可选常用画幅或锁定比例。</p><p id="exportSize"></p><button type="submit" id="save" class="btn primary"><i data-i="download"></i>下载图片</button></form></dialog>
 <script id="chroma-grid-detect" data-license="MIT · Retro-Diffusion/pixel-art-fixer · Copyright (c) 2026 Astropulse, LLC">
 /* Chroma pixel-grid detector.
@@ -5564,10 +5573,40 @@ function readSize(prefix){
  for(const field of fields)if(!field.reportValidity())return null;
  return {width:fields[0].valueAsNumber,height:fields[1].valueAsNumber};
 }
+function syncCreateSizePresets(){
+ const width=$('newW').valueAsNumber,height=$('newH').valueAsNumber;
+ document.querySelectorAll('#createDialog .size-preset').forEach(button=>{
+  const active=Number(button.dataset.size)===width&&Number(button.dataset.size)===height;
+  button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
+ });
+}
+function setCreateSize(size){
+ const width=$('newW'),height=$('newH');width.value=size;height.value=size;
+ width.dispatchEvent(new Event('input',{bubbles:true}));height.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function nudgeCreateSize(field,step){
+ const current=Number(field.value),base=Number.isFinite(current)?current:32;
+ const snapped=step>0?Math.ceil(base/16)*16:Math.floor(base/16)*16;
+ field.value=Math.max(16,Math.min(4096,snapped+step));
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+}
 $('addBoard').onclick=()=>{
- $('newW').value=$('newH').value=32;$('createDialog').showModal();$('newW').focus();
+ $('newW').value=$('newH').value=32;$('createDialog').showModal();syncCreateSizePresets();$('newW').focus();
 };
 $('cancelCreate').onclick=()=>$('createDialog').close();
+$('createDialog').querySelectorAll('.size-preset').forEach(button=>{
+ button.addEventListener('click',()=>setCreateSize(Number(button.dataset.size)));
+});
+for(const id of ['newW','newH']){
+ const field=$(id);
+ field.addEventListener('input',syncCreateSizePresets);
+ field.addEventListener('wheel',event=>{
+  if(!$('createDialog').open||!event.deltaY)return;
+  event.preventDefault();
+  const step=(event.shiftKey?64:16)*(event.deltaY<0?1:-1);
+  nudgeCreateSize(field,step);
+ },{passive:false});
+}
 function openNewWorkspace(size,asset=null){
  const next=Object.assign(newBoard(Math.max(...boards.map(b=>b.number))+1),size);
  if(asset){

@@ -4427,3 +4427,41 @@ html[data-theme="dark"] .layer-tools.merge-tools .text-btn:hover:not(:disabled) 
   border-color: #4a4652;
   color: var(--studio-ink);
 }
+
+/* Secondary, labelled theme switch in the workspace toolbar. */
+.theme-switch {
+  gap: 6px;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  padding: 0 10px;
+  color: var(--studio-muted);
+}
+
+.theme-switch svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-switch .theme-sun { display: none; }
+html[data-theme="dark"] .theme-switch .theme-moon { display: none; }
+html[data-theme="dark"] .theme-switch .theme-sun { display: block; }
+
+.workspaces .theme-switch {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+
+.workspaces .theme-switch:hover {
+  background: var(--studio-paper);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}

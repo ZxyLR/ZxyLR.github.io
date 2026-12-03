@@ -2633,7 +2633,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=6');
+    const wk=new Worker('./scripts/gif-worker.js?v=7');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -4657,7 +4657,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=6')
+  originalsPromise=fetch('./assets/flow-originals.json?v=7')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4790,7 +4790,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=6');
+  const res=await fetch('./assets/flow-editor.html?v=7');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;
@@ -5499,11 +5499,14 @@ window.addEventListener('paste', (e) => {
     const resolved = mode === 'dark' ? 'dark' : 'light';
     root.setAttribute('data-theme', resolved);
     if (metaTheme) metaTheme.setAttribute('content', resolved === 'dark' ? '#111012' : '#f2f2f4');
-    const btn = document.getElementById('themeToggle');
-    if (btn) {
+    for (const id of ['themeToggle', 'themeToggleBar']) {
+      const btn = document.getElementById(id);
+      if (!btn) continue;
       btn.setAttribute('aria-pressed', String(resolved === 'dark'));
       btn.title = resolved === 'dark' ? '切换到浅色工作台' : '切换到暗色工作台';
       btn.setAttribute('aria-label', btn.title);
+      const label = btn.querySelector('[data-theme-label]');
+      if (label) label.textContent = resolved === 'dark' ? '亮色' : '暗色';
     }
     const tsView = document.getElementById('textStudioView');
     if (tsView && tsView.contentDocument && tsView.contentDocument.documentElement) {
@@ -5517,13 +5520,14 @@ window.addEventListener('paste', (e) => {
   }
   applyTheme(savedTheme || 'light');
 
-  const toggleBtn = document.getElementById('themeToggle');
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(THEME_KEY, next); } catch {}
-      applyTheme(next);
-    });
+  const toggleTheme = () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    applyTheme(next);
+  };
+  for (const id of ['themeToggle', 'themeToggleBar']) {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', toggleTheme);
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

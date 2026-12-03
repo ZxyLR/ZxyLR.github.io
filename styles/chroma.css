@@ -4086,3 +4086,208 @@ html[data-theme="dark"] footer {
   border-top-color: var(--cc-hairline);
   color: var(--cc-ink-2);
 }
+
+/* --- Dark Mode Fine-Tuning: Studio Tokens, Pixel Studio & Dialogs --- */
+html[data-theme="dark"] {
+  --studio-paper: #111012;
+  --studio-white: #1b1a1e;
+  --studio-artboard: #141316;
+  --studio-ink: #f2efe9;
+  --studio-muted: #b5b0a9;
+  --studio-line: #2f2d34;
+  --studio-accent: #ff7a52;
+  --studio-tint: #2b211e;
+}
+
+/* 覆盖高优先级白底面板与 Flow 图库 */
+html[data-theme="dark"] .studio .panel,
+html[data-theme="dark"] #ptStudio .panel,
+html[data-theme="dark"] #flowGallery .fg-head,
+html[data-theme="dark"] #flowStudio .fg-head,
+html[data-theme="dark"] .bg-head,
+html[data-theme="dark"] #flowGallery .fg-tile,
+html[data-theme="dark"] #flowGallery .fg-detail {
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+
+/* 像素转换工作台：棋盘格、下拉框、标签与探测提示 */
+html[data-theme="dark"] #ptView,
+html[data-theme="dark"] #ptCropSurface {
+  background: repeating-conic-gradient(#1e1d22 0% 25%, #28262e 0% 50%) 0 0 / 20px 20px;
+}
+
+html[data-theme="dark"] #ptStudio .ptGroup select,
+html[data-theme="dark"] #ptStudio .ptTone select,
+html[data-theme="dark"] #flowGallery select,
+html[data-theme="dark"] #flowStudio input,
+html[data-theme="dark"] .fg-filter input {
+  background: #232128;
+  border-color: #3a3742;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] #ptStudio .ptTone .ptSelects label,
+html[data-theme="dark"] #ptStudio .ptTone .ptSlider,
+html[data-theme="dark"] #ptStudio .ptMeta span,
+html[data-theme="dark"] #ptStudio .ptGroup small,
+html[data-theme="dark"] dialog p,
+html[data-theme="dark"] #ptCropDialog p,
+html[data-theme="dark"] .fg-head small,
+html[data-theme="dark"] .fg-detail p,
+html[data-theme="dark"] .ptCropValues label,
+html[data-theme="dark"] .ptCropSizes .lbl,
+html[data-theme="dark"] #ptCropSourceSize,
+html[data-theme="dark"] #ptCropGrid {
+  color: #b5b0a9;
+}
+
+html[data-theme="dark"] #ptStudio .ptLabel output,
+html[data-theme="dark"] #ptStudio .ptMeta output,
+html[data-theme="dark"] #ptCropReadout {
+  color: #c7afff;
+}
+
+html[data-theme="dark"] #ptStudio .ptDetectGroup {
+  background: color-mix(in srgb, var(--cc-coral) 14%, var(--studio-white));
+}
+
+/* 裁切弹窗输入与背景 */
+html[data-theme="dark"] #ptCropArea {
+  background: linear-gradient(180deg, #18161d, #131217);
+  border-color: var(--studio-line);
+}
+
+html[data-theme="dark"] .ptCropValues input {
+  background: #232128;
+  border-color: #3a3742;
+  color: #f2efe9;
+}
+
+html[data-theme="dark"] .ptCropValues input:focus {
+  background: #2a2731;
+  border-color: #a887eb;
+}
+
+html[data-theme="dark"] .ptCropValues input:disabled {
+  background: #19181d;
+  color: #7d7985;
+}
+
+html[data-theme="dark"] #ptCropDialog footer #ptCropAll {
+  color: #b5b0a9;
+}
+
+html[data-theme="dark"] #ptCropDialog footer #ptCropAll:hover {
+  background: #2a2534;
+  color: #e2d4ff;
+}
+
+/* 弹窗主按钮与新建预设高亮（防深色反白） */
+html[data-theme="dark"] dialog .btn.primary,
+html[data-theme="dark"] #createDialog .size-preset[aria-pressed="true"] {
+  background: #8360d4;
+  border-color: #8360d4;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #createDialog .size-preset:hover {
+  background: #27242e;
+  border-color: #4b4754;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+
+/* Keep token-driven dark fills readable: --studio-ink flips to light in dark mode. */
+html[data-theme="dark"] header.studio-header .actions .btn.primary,
+html[data-theme="dark"] .add-actions #add,
+html[data-theme="dark"] .preset-style[aria-pressed="true"] {
+  background: #8360d4;
+  border-color: #8360d4;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] header.studio-header .actions .btn.primary:hover,
+html[data-theme="dark"] .add-actions #add:hover,
+html[data-theme="dark"] .preset-style[aria-pressed="true"]:hover {
+  background: #7652c9;
+  border-color: #7652c9;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] header.studio-header .actions .btn.primary .action-orb {
+  background: transparent;
+  color: #ffffff;
+}
+
+
+/* Dark canvas utility bars (same hard-coded light surfaces as the studio chrome). */
+html[data-theme="dark"] .preview .pixel-tools,
+html[data-theme="dark"] .preview .sprite-tools,
+html[data-theme="dark"] .preview .workflow-tools,
+html[data-theme="dark"] .preview .frame-strip {
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+}
+
+html[data-theme="dark"] .preview .pixel-tools .tool:not([aria-pressed="true"]),
+html[data-theme="dark"] .preview .sprite-tools .tool:not([aria-pressed="true"]) {
+  color: var(--studio-muted);
+}
+
+html[data-theme="dark"] .preview .pixel-tools .tool:hover:not(:disabled),
+html[data-theme="dark"] .preview .sprite-tools .tool:hover:not(:disabled) {
+  background: #2b2931;
+  color: var(--studio-ink);
+}
+
+
+html[data-theme="dark"] .preview .frame-thumb {
+  background: #1b1a1e;
+  border-color: var(--studio-line);
+}
+
+html[data-theme="dark"] .preview .frame-thumb:hover {
+  background: #232128;
+  border-color: #4a4454;
+}
+
+html[data-theme="dark"] .preview .frame-thumb canvas {
+  background: repeating-conic-gradient(#1e1d22 0% 25%, #28262e 0% 50%) 0 0 / 10px 10px;
+}
+
+
+html[data-theme="dark"] .studio-header .studio-nav [aria-current="page"].studio-link,
+html[data-theme="dark"] .studio-header .studio-nav button.studio-link:hover {
+  background: #2a2731;
+  border-color: #3f3b49;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] .preview .frame-thumb:not(.is-active) .frame-no {
+  background: #2d2a34;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] .preview .frame-thumb.is-active .frame-no {
+  background: #8360d4;
+  color: #ffffff;
+}
+
+
+html[data-theme="dark"] .add-actions .spectrum-add {
+  background: #232128;
+  border-color: #3a3742;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] .add-actions .spectrum-add:hover {
+  background: #2b2931;
+  border-color: #4a4652;
+  color: var(--studio-ink);
+}

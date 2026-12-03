@@ -43,8 +43,8 @@
     if (!view.hasAttribute('srcdoc')) {
       try {
         const [htmlRes, cssRes] = await Promise.all([
-          textStudioHtml ? Promise.resolve(null) : fetch('./assets/text-studio.html?v=5'),
-          coralCssText !== null ? Promise.resolve(null) : fetch('./assets/text-studio-coral.css?v=5')
+          textStudioHtml ? Promise.resolve(null) : fetch('./assets/text-studio.html?v=6'),
+          coralCssText !== null ? Promise.resolve(null) : fetch('./assets/text-studio-coral.css?v=6')
         ]);
         if (htmlRes) {
           if (!htmlRes.ok) throw Error('加载失败 ' + htmlRes.status);

@@ -4291,3 +4291,139 @@ html[data-theme="dark"] .add-actions .spectrum-add:hover {
   border-color: #4a4652;
   color: var(--studio-ink);
 }
+
+/* ============================================================
+ * Dark Mode Fine-Tuning (v3): Studio Tokens, Pixel Studio, Dialogs & Export Actions
+ * ============================================================ */
+.export-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.export-actions .btn {
+  margin-top: 0;
+  flex: 1;
+}
+
+html[data-theme="dark"] {
+  --studio-paper: #111012;
+  --studio-white: #1b1a1e;
+  --studio-artboard: #141316;
+  --studio-ink: #f2efe9;
+  --studio-muted: #b5b0a9;
+  --studio-line: #2f2d34;
+  --studio-accent: #ff7a52;
+  --studio-tint: #2b211e;
+}
+
+html[data-theme="dark"] .studio .panel,
+html[data-theme="dark"] #ptStudio .panel,
+html[data-theme="dark"] #flowGallery .fg-head,
+html[data-theme="dark"] #flowStudio .fg-head,
+html[data-theme="dark"] .bg-head,
+html[data-theme="dark"] #flowGallery .fg-tile,
+html[data-theme="dark"] #flowGallery .fg-detail {
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] #ptView,
+html[data-theme="dark"] #ptCropSurface {
+  background: repeating-conic-gradient(#1e1d22 0% 25%, #28262e 0% 50%) 0 0 / 20px 20px;
+}
+
+html[data-theme="dark"] #ptStudio .ptGroup select,
+html[data-theme="dark"] #ptStudio .ptTone select,
+html[data-theme="dark"] #flowGallery select,
+html[data-theme="dark"] #flowStudio input,
+html[data-theme="dark"] .fg-filter input {
+  background: #232128;
+  border-color: #3a3742;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] #ptStudio .ptTone .ptSelects label,
+html[data-theme="dark"] #ptStudio .ptTone .ptSlider,
+html[data-theme="dark"] #ptStudio .ptMeta span,
+html[data-theme="dark"] #ptStudio .ptGroup small,
+html[data-theme="dark"] dialog p,
+html[data-theme="dark"] #ptCropDialog p,
+html[data-theme="dark"] .fg-head small,
+html[data-theme="dark"] .fg-detail p,
+html[data-theme="dark"] .ptCropValues label,
+html[data-theme="dark"] .ptCropSizes .lbl,
+html[data-theme="dark"] #ptCropSourceSize,
+html[data-theme="dark"] #ptCropGrid {
+  color: #b5b0a9;
+}
+
+html[data-theme="dark"] #ptStudio .ptLabel output,
+html[data-theme="dark"] #ptStudio .ptMeta output,
+html[data-theme="dark"] #ptCropReadout {
+  color: #c7afff;
+}
+
+html[data-theme="dark"] #ptStudio .ptDetectGroup {
+  background: color-mix(in srgb, var(--cc-coral) 14%, var(--studio-white));
+}
+
+html[data-theme="dark"] #ptCropArea {
+  background: linear-gradient(180deg, #18161d, #131217);
+  border-color: var(--studio-line);
+}
+
+html[data-theme="dark"] .ptCropValues input {
+  background: #232128;
+  border-color: #3a3742;
+  color: #f2efe9;
+}
+
+html[data-theme="dark"] .ptCropValues input:focus {
+  background: #2a2731;
+  border-color: #a887eb;
+}
+
+html[data-theme="dark"] .ptCropValues input:disabled {
+  background: #19181d;
+  color: #7d7985;
+}
+
+html[data-theme="dark"] #ptCropDialog footer #ptCropAll {
+  color: #b5b0a9;
+}
+
+html[data-theme="dark"] #ptCropDialog footer #ptCropAll:hover {
+  background: #2a2534;
+  color: #e2d4ff;
+}
+
+html[data-theme="dark"] dialog .btn.primary,
+html[data-theme="dark"] #createDialog .size-preset[aria-pressed="true"] {
+  background: #8360d4;
+  border-color: #8360d4;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #createDialog .size-preset:hover {
+  background: #27242e;
+  border-color: #4b4754;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+/* Dark: layer merge actions became white-on-dark after v6 layout refresh. */
+html[data-theme="dark"] .layer-tools.merge-tools .text-btn {
+  background: #232128;
+  border-color: var(--studio-line);
+  color: var(--studio-muted);
+}
+
+html[data-theme="dark"] .layer-tools.merge-tools .text-btn:hover:not(:disabled) {
+  background: #2b2931;
+  border-color: #4a4652;
+  color: var(--studio-ink);
+}

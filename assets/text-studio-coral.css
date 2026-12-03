@@ -404,3 +404,78 @@ html[data-theme="dark"] footer.foot {
   border-top-color: var(--studio-line);
   color: var(--studio-muted);
 }
+
+/* --- Dark Mode for Embedded Gradient Text Studio (v3) --- */
+html[data-theme="dark"] {
+  --studio-paper: #111012;
+  --studio-white: #1b1a1e;
+  --studio-artboard: #141316;
+  --studio-ink: #f2efe9;
+  --studio-muted: #b5b0a9;
+  --studio-line: #2f2d34;
+  --bg: #111012;
+  --bg-2: #161519;
+  --panel: #1b1a1e;
+  --panel-2: #232128;
+  --line: #2f2d34;
+  --line-soft: #26242b;
+  --fg: #f2efe9;
+  --fg-dim: #b5b0a9;
+  --fg-faint: #847f79;
+  --accent: #c6adff;
+  --accent-2: #b299ec;
+  --accent-fg: #1b142a;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: var(--studio-paper) !important;
+  color: var(--studio-ink) !important;
+}
+
+html[data-theme="dark"] .layout .panel,
+html[data-theme="dark"] .layout .panel-title,
+html[data-theme="dark"] .modal-box {
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select {
+  background: #232128 !important;
+  color: #f2efe9 !important;
+}
+
+html[data-theme="dark"] .studio-header .topbar-actions .btn,
+html[data-theme="dark"] .topbar-actions .btn,
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .sbtn,
+html[data-theme="dark"] .btn-mini {
+  background: #232128;
+  border-color: #3a3742;
+  color: var(--studio-ink);
+}
+
+html[data-theme="dark"] .topbar-actions .btn.back,
+html[data-theme="dark"] .btn.primary {
+  background: #8360d4;
+  border-color: #8360d4;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .studio-header .studio-nav [aria-current="page"].studio-link,
+html[data-theme="dark"] .studio-header .studio-nav button.studio-link:hover,
+html[data-theme="dark"] .tab.on {
+  background: #2a2731;
+  border-color: #3f3b49;
+  color: #f2efe9;
+}
+
+html[data-theme="dark"] footer.foot {
+  border-top-color: var(--studio-line);
+  color: var(--studio-muted);
+}

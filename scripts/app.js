@@ -1169,6 +1169,18 @@ $('exportForm').onsubmit=async e=>{
   $('exportDialog').close();b.status='图片已导出';
  }catch{b.status='导出失败，请尝试较小的图片'}finally{btn.disabled=false;updateView()}
 };
+if($('copyExport'))$('copyExport').onclick=async()=>{
+ const b=exportBoard,size=readSize('out');if(!b||!size)return;
+ if(!navigator.clipboard||typeof ClipboardItem!=='function'){b.status='当前浏览器不支持直接复制图片，请点击下载';updateView();return}
+ const btn=$('copyExport');btn.disabled=true;$('status').textContent='正在复制到剪贴板…';
+ try{
+  await new Promise(resolve=>setTimeout(resolve,20));
+  const canvas=createCanvas(size.width,size.height);compose(canvas,b);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('复制失败')),'image/png'));
+  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+  $('exportDialog').close();b.status='图片已复制到剪贴板';
+ }catch{b.status='复制失败，请确认页面处于聚焦状态或直接下载'}finally{btn.disabled=false;updateView()}
+};
 const timers=new Map();
 function rememberActive(){try{sessionStorage.setItem('chroma.active',board.id)}catch{}}
 function openStore(){return new Promise((resolve,reject)=>{
@@ -2621,7 +2633,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=5');
+    const wk=new Worker('./scripts/gif-worker.js?v=6');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -4112,7 +4124,7 @@ function scheduleStrokePreview(){
  const size=()=>state.size==='grid'?grid(state.region):fit(state.region.w,state.region.h,Number(state.size));
  const dimensions=(w,h)=>w+' × '+h+' px';
  function buttons(ready){
-  for(const id of ['ptPng','ptSvg','ptEdit'])$(id).disabled=!ready;
+  for(const id of ['ptPng','ptWebp','ptSvg','ptCopy','ptEdit'])$(id).disabled=!ready;
   $('ptCropOpen').disabled=loading||!state.source;
   $('ptCropReset').disabled=loading||!state.source||(state.region.w===state.source.width&&state.region.h===state.source.height);
   $('ptCompare').disabled=!state.source;
@@ -4606,7 +4618,33 @@ $('ptLaunch').onclick=()=>{
  }
  view.onpointerdown=e=>{if($('ptCompare').checked){view.setPointerCapture(e.pointerId);slide(e)}};
  view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))slide(e)};
- $('ptPng').onclick=png;$('ptSvg').onclick=()=>svg();$('ptEdit').onclick=edit;
+ 
+ function webp(){
+  if(dirty||loading)return;
+  try{
+   const [w,h]=size();
+   if(w*h>67108864||Math.max(w,h)>32767){note('此输出尺寸超出画布容量，请选择较小的输出尺寸上限。');return}
+   let c=pixels;
+   if(w!==pixels.width||h!==pixels.height){c=createCanvas(w,h);draw(c,pixels,w,h,false)}
+   const source=state,version=sourceVersion;
+   c.toBlob(blob=>{if(source===state&&version===sourceVersion){if(blob){download(blob,'webp');note('WebP 已导出')}else note('当前浏览器不支持 WebP 导出，请改用 PNG。')}},'image/webp',0.92);
+  }catch(err){note('WebP 导出失败：'+err.message)}
+ }
+ async function copyPng(){
+  if(dirty||loading)return;
+  if(!navigator.clipboard||typeof ClipboardItem!=='function'){note('当前浏览器不支持直接复制图片，请点击下载 PNG。');return}
+  try{
+   const [w,h]=size();
+   if(w*h>67108864||Math.max(w,h)>32767){note('此输出尺寸超出画布容量，请选择较小的输出尺寸上限。');return}
+   let c=pixels;
+   if(w!==pixels.width||h!==pixels.height){c=createCanvas(w,h);draw(c,pixels,w,h,false)}
+   const blob=await new Promise((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(new Error('生成失败')),'image/png'));
+   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+   note('像素图已复制到剪贴板');
+  }catch(err){note('复制失败：'+err.message)}
+ }
+ studio.addEventListener('chroma-pt-paste',ev=>{if(ev.detail&&ev.detail.file)loadFile(ev.detail.file)});
+ $('ptPng').onclick=png;if($('ptWebp'))$('ptWebp').onclick=webp;if($('ptCopy'))$('ptCopy').onclick=copyPng;$('ptSvg').onclick=()=>svg();$('ptEdit').onclick=edit;
  $('ptCancelSvg').onclick=()=>$('ptSvgDialog').close();
  $('ptReduced').onclick=()=>{$('ptSvgDialog').close();svg(true)};
  $('ptFullPng').onclick=()=>{$('ptSvgDialog').close();png()};
@@ -4619,7 +4657,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=5')
+  originalsPromise=fetch('./assets/flow-originals.json?v=6')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4752,7 +4790,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=5');
+  const res=await fetch('./assets/flow-editor.html?v=6');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;
@@ -5414,6 +5452,36 @@ $('stripeForm').onsubmit=e=>{
 };
 
 start().then(openSharedLink).catch(e=>{const b=board;if(b){b.status='启动失败：'+e.message;updateView()}else console.error(e)});
+
+
+/* --- Global Ctrl+V Image Paste (v3) --- */
+window.addEventListener('paste', (e) => {
+  const el = document.activeElement;
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+  const cd = e.clipboardData;
+  if (!cd) return;
+  let file = null;
+  if (cd.items) {
+    for (const item of cd.items) {
+      if (item.type && item.type.startsWith('image/')) { file = item.getAsFile(); break; }
+    }
+  }
+  if (!file && cd.files) {
+    for (const f of cd.files) {
+      if (f.type && f.type.startsWith('image/')) { file = f; break; }
+    }
+  }
+  if (!file) return;
+  e.preventDefault();
+  const pt = $('ptStudio');
+  if (pt && pt.open) {
+    pt.dispatchEvent(new CustomEvent('chroma-pt-paste', { detail: { file } }));
+    return;
+  }
+  const openOther = document.querySelector('dialog[open]:not(#ptStudio)');
+  if (openOther) return;
+  importFile(file, targetFor());
+});
 
 /* --- Chroma Enhancement: beforeunload guard, Theme Toggle & PWA SW --- */
 (() => {

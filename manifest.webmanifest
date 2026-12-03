@@ -1,0 +1,25 @@
+{
+  "name": "Chroma · 渐变映射工作台",
+  "short_name": "Chroma",
+  "description": "导入底图、渐变映射、像素转换与渐变文字，浏览器内本地处理与导出。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f4",
+  "theme_color": "#f2f2f4",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

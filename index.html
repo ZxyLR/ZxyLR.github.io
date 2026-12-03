@@ -7909,29 +7909,37 @@ function showFrame(i){
  if(!player||!Number.isFinite(i))return;
  i=Math.max(0,Math.min(player.count-1,Math.trunc(i)));
  player.index=i;const {sheet,h}=player,view=$('frameWindow');
- if(view.width!==sheet.width)view.width=sheet.width;if(view.height!==h)view.height=h;
+ const viewW=player.viewW||sheet.width,viewX=player.viewX||0;
+ if(view.width!==viewW)view.width=viewW;if(view.height!==h)view.height=h;
  const ctx=view.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,view.width,h);
- ctx.drawImage(sheet,0,i*h,sheet.width,h,0,0,sheet.width,h);
+ const sw=Math.max(0,Math.min(viewW,sheet.width-viewX));
+ if(sw)ctx.drawImage(sheet,viewX,i*h,sw,h,0,0,sw,h);
  $('scrubber').value=i;$('frameReadout').textContent='帧 '+(i+1)+' / '+player.count;
  const ticks=$('ticks');ticks.querySelector('[aria-current]')?.removeAttribute('aria-current');
  const tick=ticks.children[i];tick.setAttribute('aria-current','step');
  if(tick.offsetLeft<ticks.scrollLeft||tick.offsetLeft+tick.offsetWidth>ticks.scrollLeft+ticks.clientWidth)ticks.scrollLeft=tick.offsetLeft;
 }
 function setSliceHeight(){
- stopPlayback();const h=$('sliceH').valueAsNumber,p=player;
- if(!Number.isInteger(h)||h<1||p.sheet.height%h){$('sliceH').setCustomValidity('单帧高度必须能整除序列总高度');$('sliceH').reportValidity();$('gifSave').disabled=$('playFrames').disabled=true;return}
+ stopPlayback();const h=$('sliceH').valueAsNumber,p=player,partial=!!p.realPreview;
+ if(!Number.isInteger(h)||h<1||(!partial&&p.sheet.height%h)){$('sliceH').setCustomValidity('单帧高度必须能整除序列总高度');$('sliceH').reportValidity();$('gifSave').disabled=$('playFrames').disabled=true;return}
  $('sliceH').setCustomValidity('');$('gifSave').disabled=false;
- p.h=h;p.count=p.sheet.height/h;$('playFrames').disabled=p.count<2;
+ p.h=h;p.count=partial?Math.max(1,Math.ceil(p.sheet.height/h)):p.sheet.height/h;$('playFrames').disabled=p.count<2;
  const ticks=document.createDocumentFragment();
  for(let i=0;i<p.count;i++){const btn=document.createElement('button');btn.type='button';btn.textContent=i+1;btn.title='跳到帧 '+(i+1);btn.onclick=()=>{stopPlayback();showFrame(i)};ticks.append(btn)}
  $('ticks').replaceChildren(ticks);$('scrubber').max=p.count-1;$('scrubber').disabled=p.count===1;showFrame(0);
 }
 $('animPreview').onclick=()=>{
- const sheet=createCanvas(board.width,board.height);compose(sheet,board);player={sheet,board,index:0,count:1};
- $('sliceH').value=board.sprite?.frameHeight||board.sheetSlice||board.height;$('sliceH').max=board.height;
- $('sliceH').disabled=!!board.sprite;$('fps').value=board.fps||12;$('gifStatus').textContent='';
- $('timingLabel').hidden=!board.sprite?.delays;
- $('timingMode').value=board.originalTiming&&board.sprite?.delays?'original':'fixed';
+ const seq=originalDoc(board),sprite=board.sprite||seq?.sprite;
+ const realPreview=!!(board.realMode&&seq?.sprite);
+ const frameH=realPreview?seq.sprite.frameHeight:(board.sprite?.frameHeight||board.sheetSlice||board.height);
+ const sheet=createCanvas(board.width,board.height);compose(sheet,board);
+ const viewW=realPreview?seq.width:sheet.width;
+ const viewX=realPreview?Math.max(0,Math.floor((sheet.width-viewW)/2)):0;
+ player={sheet,board,index:0,count:1,viewW,viewX,realPreview,sprite};
+ $('sliceH').value=frameH;$('sliceH').max=Math.max(board.height,frameH);
+ $('sliceH').disabled=!!board.sprite||realPreview;$('fps').value=board.fps||12;$('gifStatus').textContent='';
+ $('timingLabel').hidden=!sprite?.delays;
+ $('timingMode').value=board.originalTiming&&sprite?.delays?'original':'fixed';
  $('fps').disabled=$('timingMode').value==='original';
  $('playerDialog').showModal();$('sheetExports').hidden=!board.sprite;setSliceHeight();
 };
@@ -7940,7 +7948,7 @@ $('scrubber').oninput=e=>{stopPlayback();showFrame(Number(e.target.value))};
 function startPlayback(){
  if(!$('fps').reportValidity()||player.count<=1)return;
  const p=player,rate=$('fps').valueAsNumber,initial=p.index;
- const delays=p.board.originalTiming?p.board.sprite?.delays:null;
+ const delays=p.board.originalTiming?p.sprite?.delays:null;
  let start,total=0;
  const ends=delays?.map(d=>(total+=d||100));
  $('playFrames').textContent='暂停';
@@ -7984,15 +7992,15 @@ function encodePixels(rgba){
 }
 $('gifSave').onclick=async()=>{
  if(!$('fps').reportValidity()||!$('sliceH').validity.valid)return;
- stopPlayback();const p=player,rate=$('fps').valueAsNumber,h=p.h,w=p.sheet.width,count=p.count;
+ stopPlayback();const p=player,rate=$('fps').valueAsNumber,h=p.h,w=p.viewW||p.sheet.width,count=p.count,sx=p.viewX||0;
  const button=$('gifSave');button.disabled=true;
  const encoder=gifCodec.GIFEncoder(),ctx=p.sheet.getContext('2d',{willReadFrequently:true});
  try{
   for(let i=0;i<count;i++){
    if(player!==p||!$('playerDialog').open)return;
    $('gifStatus').textContent='正在编码 '+(i+1)+' / '+count;
-   const data=encodePixels(ctx.getImageData(0,i*h,w,h).data);
-   const delay=p.board.originalTiming&&p.board.sprite?.delays?p.board.sprite.delays[i]:10*(Math.round((i+1)*100/rate)-Math.round(i*100/rate));
+   const data=encodePixels(ctx.getImageData(sx,i*h,w,h).data);
+   const delay=p.board.originalTiming&&p.sprite?.delays?p.sprite.delays[i]:10*(Math.round((i+1)*100/rate)-Math.round(i*100/rate));
    encoder.writeFrame(data.indexed,w,h,{palette:data.palette,transparent:true,transparentIndex:0,dispose:2,delay,repeat:0});
    if(i%4===0)await new Promise(resolve=>setTimeout(resolve,0));
   }

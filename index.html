@@ -3905,6 +3905,9 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
   vertical-align: 1px;
 }
 .mapping-badge[hidden] { display: none; }
+.scope-badge { border: 0; cursor: pointer; background: #fff; color: #973a21; box-shadow: inset 0 0 0 1px #f1c7b8; }
+.scope-badge:hover { background: #fff3ec; }
+.scope-badge:focus-visible { outline: 2px solid #ff5924; outline-offset: 2px; }
 .import-toast {
   position: fixed;
   left: 50%;
@@ -3960,7 +3963,7 @@ kbd { display:inline-block; padding:2px 5px; border:1px solid var(--studio-line)
 </section>
 <aside class="right">
 <article class="panel layer-panel"><div class="panel-head"><div class="title"><i data-i="layers"></i><h2>图层</h2><span class="count" id="layerCount"></span></div><div class="add-actions"><button class="text-btn spectrum-add" id="addRainbow" title="选择渐变素材或编辑 ColorFlow 网格，应用为剪辑蒙版" aria-haspopup="dialog"><span class="spectrum-dot"></span>渐变图库</button><button class="text-btn spectrum-add" id="addBackdrop" title="生成极光、波浪、网格等程序化背景" aria-haspopup="dialog"><span class="bg-dot"></span>背景生成</button><button class="text-btn spectrum-add" id="addMask" title="添加 Effect Mask 蒙版图层" aria-label="添加 Effect Mask 蒙版图层" aria-haspopup="dialog" aria-controls="maskDialog"><span class="mask-dot"></span></button><button class="icon bordered" id="add" title="新建透明图层" aria-label="新建透明图层"><i data-i="plus"></i></button></div></div><div id="layerList" class="layer-list"></div><div class="layer-tools"><button class="text-btn" id="duplicate"><i data-i="copy"></i>复制图层</button><div><button class="icon" id="up" aria-label="上移图层" title="上移图层"><i data-i="up"></i></button><button class="icon" id="down" aria-label="下移图层" title="下移图层"><i data-i="down"></i></button><button class="icon" id="remove" aria-label="删除图层" title="删除图层"><i data-i="trash"></i></button></div></div><div class="layer-tools merge-tools"><button class="text-btn" id="mergeDown" title="将所选图层合并到下方图层"><i data-i="mergeDown"></i>向下合并</button><button class="text-btn" id="mergeVisible" title="将所有可见图层合并为一张图层"><i data-i="mergeVisible"></i>合并可见</button></div></article>
-<article class="panel properties"><div class="panel-head"><div class="title"><i data-i="sliders"></i><h2>图层属性</h2><span id="propTarget" class="prop-target" hidden><span class="pt-thumb"></span><span class="pt-name"></span></span></div><button class="icon" id="reset" title="重置图层属性" aria-label="重置图层属性"><i data-i="reset"></i></button></div><div id="propBody" class="prop-body"><div class="sub-head"><strong>图层图像 <span id="mappingBadge" class="mapping-badge" hidden>映射中</span></strong><button id="layerImport" class="text-btn"><i data-i="upload"></i><span>导入图片</span></button></div><div id="sourceName" class="source-name"></div><section id="beamPanel" hidden><div class="sub-head"><strong>白色光带</strong><button type="button" class="text-btn" id="beamReset">重置参数</button></div><div id="beamFields"></div><div class="stripe-foot"><button type="button" id="beamSave" class="text-btn">保存为预设</button></div></section><section id="stripePanel" hidden><div class="sub-head"><strong>斜纹效果</strong><button class="text-btn" id="stripeReset">重置参数</button></div>
+<article class="panel properties"><div class="panel-head"><div class="title"><i data-i="sliders"></i><h2>图层属性</h2><span id="propTarget" class="prop-target" hidden><span class="pt-thumb"></span><span class="pt-name"></span></span></div><button class="icon" id="reset" title="重置图层属性" aria-label="重置图层属性"><i data-i="reset"></i></button></div><div id="propBody" class="prop-body"><div class="sub-head"><strong>图层图像 <span id="mappingBadge" class="mapping-badge" hidden>映射中</span></strong><button type="button" id="scopeBadge" class="mapping-badge scope-badge" hidden title="局部调整只作用于选区；点击应用到整层">仅选区</button><button id="layerImport" class="text-btn"><i data-i="upload"></i><span>导入图片</span></button></div><div id="sourceName" class="source-name"></div><section id="beamPanel" hidden><div class="sub-head"><strong>白色光带</strong><button type="button" class="text-btn" id="beamReset">重置参数</button></div><div id="beamFields"></div><div class="stripe-foot"><button type="button" id="beamSave" class="text-btn">保存为预设</button></div></section><section id="stripePanel" hidden><div class="sub-head"><strong>斜纹效果</strong><button class="text-btn" id="stripeReset">重置参数</button></div>
 <label class="stripe-mode">应用方式 <select id="stripeUse"><option value="texture">黑白纹理</option><option value="alpha">透明度蒙版（黑隐白显）</option></select></label>
 <div id="stripeFields"></div><div class="stripe-foot"><label><input type="checkbox" id="stripeInvert"> 黑白反转</label><button class="text-btn" id="stripeSave">保存为预设</button></div></section><section id="maskPanel" class="mask-panel" hidden><div class="sub-head"><strong>Effect Mask</strong><button type="button" class="text-btn" id="maskReset">重置参数</button></div><label class="stripe-mode">蒙版类型 <select id="maskType" aria-label="蒙版类型"></select></label><label class="stripe-mode">应用方式 <select id="maskUse" aria-label="蒙版应用方式"><option value="mask">透明度蒙版（黑隐白显）</option><option value="texture">黑白纹理（按混合模式）</option></select></label><div id="maskFields"></div><div class="stripe-foot"><label><input type="checkbox" id="maskInvert"> 黑白反转</label><button type="button" class="text-btn" id="maskPreview" aria-pressed="false"><i data-i="monitor"></i>独立预览</button></div></section><div id="gradientEditor"><div class="sub-head"><label class="map-toggle"><input id="mapping" type="checkbox">渐变映射</label><button class="text-btn" id="reverse"><i data-i="reverse"></i>反转</button></div><div class="ramp" id="ramp"></div><div class="ramp-label"><span>阴影</span><span>高光</span></div><div class="gradient-actions"><button class="text-btn" id="gradientCss" type="button"><i data-i="copy"></i>复制 CSS</button><button class="text-btn" id="gradientSvg" type="button"><i data-i="download"></i>导出 SVG</button></div></div><div id="spectrumEditor" hidden><strong>RGB 彩虹色谱</strong><div class="spectrum-strip"></div><label for="colorRange">色彩范围</label><select id="colorRange"><option value="hue">连续彩虹色相</option><option value="rgb">完整 RGB 色域 · 24 位</option></select><div class="settings-group"><label for="angle">渐变方向</label><select id="angle"></select></div><div class="spectrum-anim"><div class="sub-head"><label for="phase">流动相位</label><output id="phaseOut">0%</output></div><input type="range" id="phase" min="0" max="100" value="0" aria-label="流动相位"><div class="anim-row"><label for="animFrames">动画帧数</label><input id="animFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="animSeq" class="btn">生成动画帧</button></div></div></div><div id="flowAnimEditor" hidden><strong>ColorFlow 渐变动画</strong><p class="anim-help">生成逐帧序列后，可用预览窗口导出 GIF 或 WebM。</p><div class="spectrum-anim"><div class="sub-head"><label for="flowPhase">流动相位</label><output id="flowPhaseOut">0%</output></div><input type="range" id="flowPhase" min="0" max="100" value="0" aria-label="ColorFlow 流动相位"><div class="anim-row"><label for="flowFrames">动画帧数</label><input id="flowFrames" type="number" min="2" max="48" step="1" value="12"><button type="button" id="flowAnimSeq" class="btn">生成动画帧</button></div></div></div><div class="settings-group" id="toneEditor"><div class="sub-head"><label>色彩调整</label><button type="button" class="text-btn" id="toneReset">复位</button></div><div class="transform-row"><span>明度</span><input type="range" id="layerBrightness" min="-100" max="100" value="0" aria-label="明度"><output id="layerBrightnessOut">0%</output></div><div class="transform-row"><span>对比度</span><input type="range" id="layerContrast" min="-100" max="100" value="0" aria-label="对比度"><output id="layerContrastOut">0%</output></div><div class="transform-row"><span>饱和度</span><input type="range" id="layerSaturation" min="-100" max="100" value="0" aria-label="饱和度"><output id="layerSaturationOut">0%</output></div></div><div class="settings-group"><label for="blend">混合模式</label><div class="select-wrap"><select id="blend"></select><i data-i="down"></i></div></div><div class="settings-group" id="transformEditor"><div class="sub-head"><label>位置与变换</label><button type="button" class="text-btn" id="transformReset">复位</button></div><div class="transform-row"><span>缩放</span><input type="range" id="layerScale" min="25" max="200" value="100"><output id="layerScaleOut">100%</output></div><div class="transform-row"><span>旋转</span><input type="range" id="layerRotate" min="-180" max="180" value="0"><output id="layerRotateOut">0°</output></div><div class="transform-coords"><label>X <input type="number" id="layerX" step="1" value="0"></label><label>Y <input type="number" id="layerY" step="1" value="0"></label></div></div><div class="settings-group"><div class="sub-head"><label for="opacity">不透明度</label><output id="opacityOut"></output></div><input type="range" id="opacity" min="0" max="100"></div></div><div id="baseNote" hidden>添加图层或导入图片以开始编辑。</div></article>
 </aside></main><footer><span><b class="status-dot"></b><span id="status" role="status">工作台就绪</span></span><span class="foot-meta"><i data-i="monitor"></i>sRGB <b>·</b> 8 bit <b>·</b> 本地处理 <b>·</b> 自动保存</span></footer>
@@ -5594,7 +5597,7 @@ function renderLayers(){
   row.innerHTML='<span class="thumb"></span><div class="layer-text"><div class="layer-name"></div><div class="layer-desc"></div></div>'+(layer.isBase||mask?'<button class="icon lock-toggle"></button>':'')+(mask?'<button class="icon mask-preview"></button>':'')+'<button class="icon eye"></button>';
   row.querySelector('.layer-name').textContent=layer.name;
   const detail=mask?'Effect Mask · '+maskTypeName(layer.effectMask?.type)+' · '+(layer.effectMask?.use==='mask'?'透明度蒙版':'黑白纹理'):((layer.asset?layer.asset.name+' · ':'')+(layer.mode==='clip'?'剪辑蒙版':modes[layer.mode]));
-  row.querySelector('.layer-desc').textContent=detail+' · '+layer.opacity+'%';
+  row.querySelector('.layer-desc').textContent=detail+(layer.selectionScope?' · 仅选区':'')+' · '+layer.opacity+'%';
   const thumb=row.querySelector('.thumb');
   thumb.style.backgroundImage=mask?'url("'+maskThumbURL(layer.effectMask?.type,layer.effectMask?.params,!!layer.effectMask?.invert)+'")':layer.kind==='beam'?'url('+beamThumb(layer.effect)+')':layer.kind==='stripe'?'url('+stripeThumb(layer.effect)+')':layer.asset?'url("'+layer.asset.thumb+'")':gradient(layer.kind==='spectrum'&&!layer.mapped?spectrumStops:layer.colors,layer.kind==='spectrum'?90+layer.angle:130);
   const lock=row.querySelector('.lock-toggle');
@@ -5651,6 +5654,7 @@ function renderPresets(){
    card.innerHTML='<span class="preset-swatch">'+(chosen?'<span class="check">'+icon('check')+'</span>':'')+favMark+'</span><span class="preset-name"></span>';
    card.firstChild.style.backgroundImage=gradient(preset.colors,120);card.lastChild.textContent=preset.name;
    card.onclick=()=>{let layer=active();if(!layer||layer.locked||isEffect(layer)||isEffectMask(layer))layer=insertAdjustment(preset.name);
+    claimLayerScope(layer);
     Object.assign(layer,{colors:[...preset.colors],preset:preset.name,mapped:true});
     if(!layer.isBase&&/^渐变映射(?: \d+)?$/.test(layer.name||''))layer.name='渐变映射 · '+preset.name;
     rememberPreset(preset.name);board.comparing=false;refresh();
@@ -5686,13 +5690,14 @@ function renderProperties(){
  const flow=layer.kind==='flow';$('flowAnimEditor').hidden=!flow;if(flow){const pct=Math.round(((Number(layer.motion)||0)/(Math.PI*2))*100);$('flowPhase').value=Math.max(0,Math.min(100,pct));$('flowPhaseOut').value=pct+'%';$('flowFrames').disabled=!!board.sprite||!!board.realMode;$('flowAnimSeq').disabled=!!board.sprite||!!board.realMode}
  $('sourceName').textContent=mask?'Effect Mask · '+maskTypeName(layer.effectMask?.type)+' · '+board.width+' × '+frameHeight()+' px':stripe?'按画布尺寸生成 · '+board.width+' × '+frameHeight()+' px':layer.asset?layer.asset.name+' · '+layer.asset.image.width+' × '+layer.asset.image.height:spectrum?'RGB 色谱填充':layer.kind==='pixels'?'透明像素图层':(layer.isBase?'尚未导入图片':'使用下方图层的合成结果');
  $('mappingBadge').hidden=!(layer.asset&&layer.mapped&&!stripe&&!mask);
+ syncScopeBadge(layer);
   $('layerImport').lastElementChild.textContent=layer.asset?'更换图片':'导入图片';
  $('mapping').checked=layer.mapped;$('mapping').disabled=layer.locked;$('reverse').disabled=!layer.mapped||layer.locked;
  setOpacityDisplay();const ramp=$('ramp');ramp.replaceChildren();ramp.style.background=gradient(layer.colors);ramp.classList.toggle('inactive',!layer.mapped);
  layer.colors.forEach((color,i)=>{
   const stop=document.createElement('label');stop.className='stop';stop.title='编辑色标 '+(i+1);stop.style.left=(100*i/(layer.colors.length-1))+'%';stop.style.setProperty('--c',color);
   const picker=document.createElement('input');picker.type='color';picker.value=color;picker.ariaLabel=stop.title;picker.disabled=layer.locked||!layer.mapped;
-  picker.oninput=()=>{layer.colors[i]=picker.value;layer.preset=null;stop.style.setProperty('--c',picker.value);ramp.style.background=gradient(layer.colors);renderLayers();renderPresets();schedule();saveLater(board)};
+  picker.oninput=()=>{claimLayerScope(layer);layer.colors[i]=picker.value;layer.preset=null;stop.style.setProperty('--c',picker.value);ramp.style.background=gradient(layer.colors);renderLayers();renderPresets();schedule();saveLater(board)};
   stop.append(picker);ramp.append(stop);
  });
  const canGradient=!!layer.colors?.length&&layer.mapped&&!['spectrum','flow','pixels'].includes(layer.kind)&&!mask;
@@ -5700,7 +5705,8 @@ function renderProperties(){
  const canTransform=!!layer;
  $('transformEditor').hidden=!canTransform;
  if(canTransform){const scalePct=Math.round((Number(layer.scale)||1)*100),rot=Math.round(Number(layer.rotation)||0);$('layerScale').value=scalePct;$('layerScaleOut').value=scalePct+'%';$('layerRotate').value=rot;$('layerRotateOut').value=rot+'°';$('layerX').value=Number(layer.offsetX)||0;$('layerY').value=Number(layer.offsetY)||0;const locked=!!layer.locked;$('layerScale').disabled=$('layerRotate').disabled=$('layerX').disabled=$('layerY').disabled=$('transformReset').disabled=locked;}
- for(const key of TONE_KEYS){const input=$(toneInputId(key)),value=Math.round(Number(layer[key])||0);input.value=value;input.disabled=false;$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';}
+ for(const key of TONE_KEYS){const input=$(toneInputId(key)),value=Math.round(Number(layer[key])||0);input.value=value;input.disabled=!!layer.locked;$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';}
+ $('toneReset').disabled=!!layer.locked;
 }
 function gradientCssText(layer){
  const count=layer.colors.length;
@@ -5730,11 +5736,12 @@ function saveGradientSvg(){
 }
 $('gradientCss').onclick=copyGradientCss;
 $('gradientSvg').onclick=saveGradientSvg;
-$('layerScale').oninput=e=>{const layer=active();if(!layer)return;const value=Math.max(25,Math.min(200,Number(e.target.value)));layer.scale=value/100;$('layerScaleOut').value=value+'%';schedule();saveLater(board)};
-$('layerRotate').oninput=e=>{const layer=active();if(!layer)return;const value=Math.max(-180,Math.min(180,Number(e.target.value)));layer.rotation=value;$('layerRotateOut').value=value+'°';schedule();saveLater(board)};
-$('layerX').oninput=e=>{const layer=active();if(!layer)return;layer.offsetX=Math.round(Number(e.target.value)||0);schedule();saveLater(board)};
-$('layerY').oninput=e=>{const layer=active();if(!layer)return;layer.offsetY=Math.round(Number(e.target.value)||0);schedule();saveLater(board)};
-$('transformReset').onclick=()=>{const layer=active();if(!layer||layer.locked)return;layer.scale=1;layer.rotation=0;layer.offsetX=0;layer.offsetY=0;refresh()};
+$('layerScale').oninput=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);const value=Math.max(25,Math.min(200,Number(e.target.value)));layer.scale=value/100;$('layerScaleOut').value=value+'%';schedule();saveLater(board)};
+$('layerRotate').oninput=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);const value=Math.max(-180,Math.min(180,Number(e.target.value)));layer.rotation=value;$('layerRotateOut').value=value+'°';schedule();saveLater(board)};
+$('layerX').oninput=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);layer.offsetX=Math.round(Number(e.target.value)||0);schedule();saveLater(board)};
+$('layerY').oninput=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);layer.offsetY=Math.round(Number(e.target.value)||0);schedule();saveLater(board)};
+$('transformReset').onclick=()=>{const layer=active();if(!layer||layer.locked)return;claimLayerScope(layer);layer.scale=1;layer.rotation=0;layer.offsetX=0;layer.offsetY=0;refresh()};
+$('scopeBadge').onclick=()=>{const layer=active();if(!layer?.selectionScope)return;layer.selectionScope=null;board.status='已将局部调整应用到整层';refresh()};
 function setOpacityDisplay(){const value=active()?.opacity??100;$('opacityOut').value=value+'%';$('opacity').style.setProperty('--amount',value+'%')}
 function insertAdjustment(preset){
  const layer=makeLayer('渐变映射 · '+preset,preset);
@@ -5743,8 +5750,8 @@ function insertAdjustment(preset){
 const spectrumStops=['#ff0000','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff','#ff0000'];
 $('blend').add(new Option('剪辑蒙版','clip'));
 ['→','↘','↓','↙','←','↖','↑','↗'].forEach((arrow,i)=>$('angle').add(new Option(arrow+'  '+(45*i)+'°',45*i)));
-  $('angle').onchange=e=>{active().angle=Number(e.target.value);refresh()};
-  $('colorRange').onchange=e=>{active().range=e.target.value;refresh()};
+  $('angle').onchange=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);layer.angle=Number(e.target.value);refresh()};
+  $('colorRange').onchange=e=>{const layer=active();if(!layer)return;claimLayerScope(layer);layer.range=e.target.value;refresh()};
   function makeSpectrumAnimation(){
    const layer=active(),b=board;
    if(!layer||layer.kind!=='spectrum'){b.status='请选择一个彩虹色谱图层';updateView();return}
@@ -5768,6 +5775,7 @@ $('blend').add(new Option('剪辑蒙版','clip'));
   }
   $('phase').oninput=e=>{
    const layer=active();if(!layer||layer.kind!=='spectrum')return;
+   claimLayerScope(layer);
    const pct=Math.max(0,Math.min(100,Number(e.target.value))),sp=spectrumSpan(layer);
    layer.phase=Math.round(pct/100*sp);$('phaseOut').value=pct+'%';schedule();saveLater(board);
   };
@@ -5796,6 +5804,7 @@ $('blend').add(new Option('剪辑蒙版','clip'));
   $('flowAnimSeq').onclick=makeFlowAnimation;
   $('flowPhase').oninput=e=>{
    const layer=active();if(!layer||layer.kind!=='flow')return;
+   claimLayerScope(layer);
    const pct=Math.max(0,Math.min(100,Number(e.target.value)));layer.motion=pct/100*Math.PI*2;$('flowPhaseOut').value=pct+'%';schedule();saveLater(board);
   };
 function makeRainbow(workspace){
@@ -5829,6 +5838,7 @@ $('add').onclick=()=>{
 $('duplicate').onclick=()=>{
  const src=active();if(!src||src.locked)return;
  const layer={...src,id:uid(),name:src.name+' 副本',isBase:false,locked:false,colors:[...src.colors],original:{...src.original}};
+ if(src.selectionScope)layer.selectionScope={...src.selectionScope,rects:src.selectionScope.rects.map(rect=>({...rect})),base:cloneScopeValue(src.selectionScope.base)};
  if(src.effectMask){layer.effectMask=cloneEffectMask(src.effectMask,false);layer.effectMaskDefault=cloneEffectMask(src.effectMaskDefault,false)}
  board.layers.splice(board.layers.indexOf(src)+1,0,layer);board.selected=layer.id;refresh();
 };
@@ -5903,16 +5913,16 @@ function mergeVisible(){
  refresh();
 }
 $('mergeDown').onclick=mergeDown;$('mergeVisible').onclick=mergeVisible;
-$('reset').onclick=()=>{const l=active();if(!l||l.locked)return;if(isEffectMask(l)){resetEffectMask();return}if(isEffect(l)){resetStripe();return}Object.assign(l,l.original,{brightness:0,contrast:0,saturation:0,colors:[...byName(l.original.preset).colors]});revealPreset(l);refresh()};
-$('reverse').onclick=()=>{const l=active();l.colors.reverse();l.preset=null;refresh()};
-$('mapping').onchange=e=>{active().mapped=e.target.checked;refresh()};
-$('blend').onchange=e=>{const l=active();if(!l)return;if(isEffectMask(l)){if(e.target.value==='clip'){l.effectMask.use='mask';l.mode='clip'}else{l.effectMask.use='texture';l.maskBlend=e.target.value;l.mode=e.target.value}}else l.mode=e.target.value;refresh()};
-$('opacity').oninput=e=>{active().opacity=Number(e.target.value);setOpacityDisplay();renderLayers();schedule();saveLater(board)};
+$('reset').onclick=()=>{const l=active();if(!l||l.locked)return;claimLayerScope(l);if(isEffectMask(l)){resetEffectMask();return}if(isEffect(l)){resetStripe();return}Object.assign(l,l.original,{brightness:0,contrast:0,saturation:0,colors:[...byName(l.original.preset).colors]});revealPreset(l);refresh()};
+$('reverse').onclick=()=>{const l=active();if(!l)return;claimLayerScope(l);l.colors.reverse();l.preset=null;refresh()};
+$('mapping').onchange=e=>{const l=active();if(!l)return;claimLayerScope(l);l.mapped=e.target.checked;refresh()};
+$('blend').onchange=e=>{const l=active();if(!l)return;claimLayerScope(l);if(isEffectMask(l)){if(e.target.value==='clip'){l.effectMask.use='mask';l.mode='clip'}else{l.effectMask.use='texture';l.maskBlend=e.target.value;l.mode=e.target.value}}else l.mode=e.target.value;refresh()};
+$('opacity').oninput=e=>{const l=active();if(!l)return;claimLayerScope(l);l.opacity=Number(e.target.value);setOpacityDisplay();renderLayers();schedule();saveLater(board)};
 for(const key of TONE_KEYS){
  const input=$(toneInputId(key));
- input.oninput=()=>{const layer=active();if(!layer)return;layer[key]=Math.max(-100,Math.min(100,Number(input.value)||0));const value=layer[key];$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';schedule();saveLater(board)};
+ input.oninput=()=>{const layer=active();if(!layer)return;claimLayerScope(layer);layer[key]=Math.max(-100,Math.min(100,Number(input.value)||0));const value=layer[key];$(toneOutputId(key)).textContent=(value>0?'+':'')+value+'%';schedule();saveLater(board)};
 }
-$('toneReset').onclick=()=>{const layer=active();if(!layer)return;for(const key of TONE_KEYS)layer[key]=0;renderProperties();schedule();saveLater(board)};
+$('toneReset').onclick=()=>{const layer=active();if(!layer)return;claimLayerScope(layer);for(const key of TONE_KEYS)layer[key]=0;renderProperties();schedule();saveLater(board)};
 $('prev').onclick=()=>{board.page--;renderPresets();saveLater(board)};$('next').onclick=()=>{board.page++;renderPresets();saveLater(board)};
 function createCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function lookup(colors){
@@ -6113,7 +6123,91 @@ function warpLayerSurface(source,layer,w,h,shiftContent=false){
   ctx.drawImage(source,0,0);
   return out;
 }
+const LAYER_SCOPE_KEYS=['scale','rotation','offsetX','offsetY','brightness','contrast','saturation','opacity','mode','mapped','colors','preset','angle','range','phase','motion','effect','effectMask','maskBlend','effectUse'];
+const LAYER_SCOPE_DEFAULTS={scale:1,rotation:0,offsetX:0,offsetY:0,brightness:0,contrast:0,saturation:0,opacity:100,mode:'source-over',mapped:false,colors:[],preset:null,angle:0,range:'hue',phase:0,motion:0,effect:null,effectMask:null,maskBlend:null,effectUse:'texture'};
+function cloneScopeValue(value){
+ if(value==null||typeof value!=='object')return value;
+ try{return typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))}catch{return Array.isArray(value)?value.slice():{...value}}
+}
+function captureLayerScopeBase(layer){
+ const base={};
+ for(const key of LAYER_SCOPE_KEYS){
+  const value=layer[key]===undefined?LAYER_SCOPE_DEFAULTS[key]:layer[key];
+  base[key]=cloneScopeValue(value);
+ }
+ return base;
+}
+function layerWithScopeBase(layer){
+ const base=layer.selectionScope?.base;if(!base)return layer;
+ const copy={...layer};
+ for(const key of LAYER_SCOPE_KEYS)copy[key]=cloneScopeValue(base[key]);
+ delete copy.selectionScope;
+ return copy;
+}
+function scopeLayerVariant(layer,plan){
+ if(!plan||!layer?.selectionScope)return layer;
+ if(plan.target===layer)return layer;
+ return layerWithScopeBase(layer);
+}
+function scopeRectFromSelection(){
+ if(!selectionFits(selection)||floatingSelection)return null;
+ const rect={x:selection.x,y:selection.y,w:selection.w,h:selection.h,frame:selection.frame};
+ if(rect.x<=0&&rect.y<=0&&rect.x+rect.w>=board.width&&rect.y+rect.h>=frameHeight())return null;
+ return rect;
+}
+function syncScopeBadge(layer=active()){
+ const badge=$('scopeBadge');if(!badge)return;
+ const has=!!layer?.selectionScope;
+ badge.hidden=!has;
+ if(has){
+  badge.textContent='仅选区 ×';
+  badge.title='局部调整只作用于选区；点击应用到整层';
+  badge.setAttribute('aria-label','局部调整只作用于选区，点击应用到整层');
+ }
+}
+function claimLayerScope(layer=active()){
+ if(!layer||layer.locked)return false;
+ const rect=scopeRectFromSelection();if(!rect)return false;
+ let scope=layer.selectionScope;
+ if(!scope){
+  layer.selectionScope={rects:[rect],base:captureLayerScopeBase(layer)};
+  syncScopeBadge(layer);renderLayers();
+  board.status='局部调整已开启：只作用于选区';
+  updateView();
+ }else if(!scope.rects.some(item=>item.x===rect.x&&item.y===rect.y&&item.w===rect.w&&item.h===rect.h&&item.frame===rect.frame)){
+  scope.rects.push(rect);
+  syncScopeBadge(layer);renderLayers();
+  board.status='已把当前选区加入局部调整范围';
+  updateView();
+ }
+ return true;
+}
+function scopedLayers(b){
+ const frame=b.sprite?b.sprite.active:0;
+ return (b.layers||[]).filter(layer=>layer?.selectionScope&&(!b.sprite||(layer.selectionScope.frame??0)===frame));
+}
+let scopeComposeDepth=0;
 function composeFrame(canvas,b,original=false){
+ const scopes=original?[]:scopedLayers(b);
+ if(!scopes.length||scopeComposeDepth)return composeFrameRaw(canvas,b,original);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ scopeComposeDepth++;
+ try{
+  composeFrameRaw(canvas,b,false,{baseAll:true});
+  for(const target of scopes){
+   const tile=createCanvas(canvas.width,canvas.height);
+   composeFrameRaw(tile,b,false,{target});
+   for(const rect of target.selectionScope.rects||[]){
+    const x=Math.max(0,Math.floor(rect.x)),y=Math.max(0,Math.floor(rect.y));
+    const right=Math.min(canvas.width,Math.ceil(rect.x+rect.w)),bottom=Math.min(canvas.height,Math.ceil(rect.y+rect.h));
+    const w=right-x,h=bottom-y;if(w<=0||h<=0)continue;
+    ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;if('filter' in ctx)ctx.filter='none';
+    ctx.clearRect(x,y,w,h);ctx.drawImage(tile,x,y,w,h,x,y,w,h);ctx.restore();
+   }
+  }
+ }finally{scopeComposeDepth--;}
+}
+function composeFrameRaw(canvas,b,original=false,scopePlan=null){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.clearRect(0,0,w,h);
  if(original){
@@ -6123,7 +6217,7 @@ function composeFrame(canvas,b,original=false){
  const surface=createCanvas(w,h),paint=surface.getContext('2d',{willReadFrequently:true});
  let clipped;
  for(let i=0;i<b.layers.length;i++){
-  const layerIndex=i,layer=b.layers[i];
+  const layerIndex=i,layer=scopeLayerVariant(b.layers[i],scopePlan);
   if(layer.kind==='effectMask'&&layer.effectMask?.use==='mask'){
    if(!layer.visible||!layer.opacity)continue;
    const maskCanvas=createCanvas(w,h);
@@ -6156,7 +6250,7 @@ function composeFrame(canvas,b,original=false){
   }else continue;
   // Paint the clipping stack inside its own base surface before blending that surface.
   while(b.layers[i+1]?.mode==='clip'&&b.layers[i+1]?.kind!=='effectMask'){
-   const clip=b.layers[++i];if(!clip.visible||!clip.opacity)continue;
+   const clip=scopeLayerVariant(b.layers[++i],scopePlan);if(!clip.visible||!clip.opacity)continue;
    clipped??=createCanvas(w,h);
    const clipCtx=clipped.getContext('2d');clipCtx.clearRect(0,0,w,h);
    if(clip.kind==='stripe')paintStripe(clipCtx,clip,w,h);
@@ -6629,6 +6723,7 @@ function addEffectMask(typeId){
 }
 function resetEffectMask(){
  const layer=active();if(!isEffectMask(layer)||layer.locked)return;
+ claimLayerScope(layer);
  const mask=layer.effectMaskDefault||{type:layer.effectMask.type,params:defaultMaskParams(layer.effectMask.type),use:'mask',invert:false};
  layer.effectMask=cloneEffectMask(mask,board.maskPreviewId===layer.id);
  layer.mode=layer.effectMask.use==='mask'?'clip':(layer.maskBlend||'soft-light');
@@ -6710,14 +6805,14 @@ function drawMaskFields(){
   const input=document.createElement('input');input.type='range';input.min=field.min;input.max=field.max;input.step=field.step;input.value=mask.params[field.key];input.disabled=!!layer.locked;input.setAttribute('aria-label',meta.name+' '+field.label);
   const output=document.createElement('output');output.textContent=Number(mask.params[field.key]);
   const unit=document.createElement('span');unit.textContent=field.unit||'';
-  const sync=()=>{if(layer.locked)return;const value=Number(input.value);mask.params[field.key]=value;output.textContent=value;schedule();saveLater(board)};
+  const sync=()=>{if(layer.locked)return;claimLayerScope(layer);const value=Number(input.value);mask.params[field.key]=value;output.textContent=value;schedule();saveLater(board)};
   input.oninput=sync;input.onchange=()=>{sync();renderLayers()};
   row.append(name,input,output,unit);fields.append(row);
  }
 }
-$('maskType').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;const type=e.target.value,meta=maskMeta(type);layer.effectMask.type=type;layer.effectMask.params=defaultMaskParams(type);layer.effectMaskDefault=cloneEffectMask({type,params:defaultMaskParams(type),use:'mask',invert:false},false);layer.name=meta.name+' 蒙版';refresh()};
-$('maskUse').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;layer.effectMask.use=e.target.value;if(layer.effectMask.use==='mask'){if(layer.mode!=='clip')layer.maskBlend=layer.mode;layer.mode='clip'}else layer.mode=layer.maskBlend||'soft-light';refresh()};
-$('maskInvert').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;layer.effectMask.invert=e.target.checked;refresh()};
+$('maskType').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;claimLayerScope(layer);const type=e.target.value,meta=maskMeta(type);layer.effectMask.type=type;layer.effectMask.params=defaultMaskParams(type);layer.effectMaskDefault=cloneEffectMask({type,params:defaultMaskParams(type),use:'mask',invert:false},false);layer.name=meta.name+' 蒙版';refresh()};
+$('maskUse').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;claimLayerScope(layer);layer.effectMask.use=e.target.value;if(layer.effectMask.use==='mask'){if(layer.mode!=='clip')layer.maskBlend=layer.mode;layer.mode='clip'}else layer.mode=layer.maskBlend||'soft-light';refresh()};
+$('maskInvert').onchange=e=>{const layer=active();if(!isEffectMask(layer)||layer.locked)return;claimLayerScope(layer);layer.effectMask.invert=e.target.checked;refresh()};
 $('maskReset').onclick=resetEffectMask;
 $('maskPreview').onclick=()=>{const layer=active();if(isEffectMask(layer))toggleMaskPreview(layer)};
 function renderMaskGallery(){
@@ -7621,7 +7716,7 @@ function frameLayers(b,i){
  return b.sprite.active===i?b.layers:b.sprite.frames[i];
 }
 function copyFrame(layers){
- return layers.map(l=>{const copy={...l,id:uid(),original:{...l.original},colors:[...l.colors]};if(l.effectMask){copy.effectMask=cloneEffectMask(l.effectMask,false);copy.effectMaskDefault=cloneEffectMask(l.effectMaskDefault,false)}return copy});
+ return layers.map(l=>{const copy={...l,id:uid(),original:{...l.original},colors:[...l.colors]};if(l.selectionScope)copy.selectionScope={...l.selectionScope,rects:l.selectionScope.rects.map(rect=>({...rect})),base:cloneScopeValue(l.selectionScope.base)};if(l.effectMask){copy.effectMask=cloneEffectMask(l.effectMask,false);copy.effectMaskDefault=cloneEffectMask(l.effectMaskDefault,false)}return copy});
 }
 function compose(canvas,b,original=false){
  if(!b.sprite)return composeFrame(canvas,b,original);
@@ -8358,7 +8453,7 @@ syncJitter();
 const realHistory=new WeakMap();
 const historyMap=b=>b.realMode?realHistory:historyByBoard;
 const historyByBoard=new WeakMap(),assetKeys=new WeakMap();let assetSerial=0;
-const layerState=l=>({...l,colors:[...l.colors],original:{...l.original}});
+const layerState=l=>({...l,colors:[...l.colors],original:{...l.original},...(l.selectionScope?{selectionScope:{...l.selectionScope,rects:l.selectionScope.rects.map(rect=>({...rect})),base:cloneScopeValue(l.selectionScope.base)}}:{})});
 function snapshot(b){
  const frames=b.sprite?b.sprite.frames.map((_,i)=>frameLayers(b,i).map(layerState)):[b.layers.map(layerState)];
  let sprite=null;
@@ -10491,6 +10586,7 @@ for(const [key,title,unit,step] of beamFields){
  num.setAttribute('aria-label',title+'（'+unit+'）');slider.step=num.step=step;suffix.textContent=unit;
  function change(input,other){
   const l=active(),v=input.valueAsNumber;if(l?.kind!=='beam'||!input.validity.valid||!Number.isFinite(v))return;
+  claimLayerScope(l);
   l.effect={...l.effect,[key]:v};other.value=v;schedule();
  }
  for(const [el,other] of [[slider,num],[num,slider]]){
@@ -10572,7 +10668,7 @@ function applyStripe(preset,replace){
   layer=makeLayer(preset.name,'银盐黑白',mode);
   layer.mapped=layer.original.mapped=false;
   if(beam)board.layers.push(layer);else board.layers.splice(index+1,0,layer);
- }
+ }else claimLayerScope(layer);
  layer.kind=beam?'beam':'stripe';layer.mode=layer.original.mode=mode;
  if(customEffect(preset)){
   board.effectPresets??=[];
@@ -10600,13 +10696,14 @@ for(const [key,label,min,max,step,suffix] of stripeControls){
  row.append(name,input,out);$('stripeFields').append(row);
  input.oninput=()=>{
   const layer=active();if(layer?.kind!=='stripe')return;
+  claimLayerScope(layer);
   layer.effect={...layer.effect,[key]:Number(input.value)};out.value=input.value+suffix;schedule();
  };
  input.onchange=()=>{renderLayers();saveLater(board)};
 }
-$('stripeInvert').onchange=e=>{const l=active();l.effect={...l.effect,invert:e.target.checked};refresh()};
-$('stripeUse').onchange=e=>{active().effectUse=e.target.value;refresh()};
-function resetStripe(){const l=active();l.effect={...l.effectDefault};l.effectUse=l.effectDefaultUse||'texture';refresh()}
+$('stripeInvert').onchange=e=>{const l=active();if(!l)return;claimLayerScope(l);l.effect={...l.effect,invert:e.target.checked};refresh()};
+$('stripeUse').onchange=e=>{const l=active();if(!l)return;claimLayerScope(l);l.effectUse=e.target.value;refresh()};
+function resetStripe(){const l=active();if(!l)return;claimLayerScope(l);l.effect={...l.effectDefault};l.effectUse=l.effectDefaultUse||'texture';refresh()}
 $('stripeReset').onclick=resetStripe;
 $('stripeSave').onclick=()=>{$('stripeName').value=active().name+' · 自定义';$('stripeDialog').showModal();$('stripeName').select()};
 $('stripeCancel').onclick=()=>$('stripeDialog').close();

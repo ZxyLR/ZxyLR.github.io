@@ -1,14 +1,14 @@
 /* Chroma Offline Service Worker */
-const CACHE_NAME = 'chroma-cache-v2';
+const CACHE_NAME = 'chroma-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles/chroma.css?v=2',
-  './scripts/grid-detect.js?v=2',
-  './scripts/app.js?v=2',
-  './scripts/sub-studios.js?v=2',
-  './scripts/gif-worker.js?v=2',
+  './styles/chroma.css?v=3',
+  './scripts/grid-detect.js?v=3',
+  './scripts/app.js?v=3',
+  './scripts/sub-studios.js?v=3',
+  './scripts/gif-worker.js?v=3',
   './assets/demo.webp',
   './assets/icon-192.png',
   './assets/icon-512.png'

@@ -2621,7 +2621,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=2');
+    const wk=new Worker('./scripts/gif-worker.js?v=3');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -3841,14 +3841,30 @@ surfaceSVG.onpointercancel=e=>{finishSelection(e,false);moveEnd(e,false);if(stro
 surfaceSVG.onlostpointercapture=e=>{finishSelection(e,true);moveEnd(e,false);panEnd();if(stroke?.pointer===e.pointerId)endStroke(false)};
 surfaceSVG.onpointerleave=()=>{hoverPoint=null;cursorAt(null)};
 surfaceSVG.addEventListener('contextmenu',e=>e.preventDefault());
+function wheelPanCanvas(e){
+ // Frame padding pages vertically; wheel over real pixels keeps zoom / Shift brush sizing.
+ if(!viewport)return;
+ const unit=e.deltaMode===1?16:e.deltaMode===2?viewport.vh:1;
+ const delta=e.deltaY*unit/(viewport.scale||1);
+ const max=Math.max(0,viewport.h-viewport.vh)/2;
+ const next=Math.max(-max,Math.min(max,board.panY+delta));
+ if(next===board.panY)return;
+ board.panY=next;renderVector();saveLater(board);
+}
 surfaceSVG.addEventListener('wheel',e=>{
- if(!viewport||stroke||moving)return;e.preventDefault();
+ if(!viewport||previewOwner!==board||stroke||moving)return;e.preventDefault();
+ const pt=sheetPoint(e);
+ if(!pt){wheelPanCanvas(e);return}
  if(e.shiftKey){stepBrushWidth(e.deltaY>0?1:-1);return}
- const pt=sheetPoint(e),ratio=e.deltaY<0?2:0.5,old=viewport;
- zoomTo(board.zoom*ratio);if(!pt||!viewport)return;
+ const ratio=e.deltaY<0?2:0.5,old=viewport;
+ zoomTo(board.zoom*ratio);if(!viewport)return;
  const box=surfaceSVG.getBoundingClientRect(),v=viewport,rx=e.clientX-box.left,ry=e.clientY-box.top;
  board.panX=v.px+old.x0+rx/old.scale-v.x0-rx/v.scale;
  board.panY=v.py+old.y0+ry/old.scale-v.y0-ry/v.scale;renderVector();saveLater(board);
+},{passive:false});
+$('stage').addEventListener('wheel',e=>{
+ if(e.defaultPrevented||!viewport||previewOwner!==board||stroke||moving)return;
+ e.preventDefault();wheelPanCanvas(e);
 },{passive:false});
 let pinch=null,pinchGuard=false;
 surfaceSVG.addEventListener('touchstart',e=>{
@@ -4603,7 +4619,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=2')
+  originalsPromise=fetch('./assets/flow-originals.json?v=3')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4736,7 +4752,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=2');
+  const res=await fetch('./assets/flow-editor.html?v=3');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;

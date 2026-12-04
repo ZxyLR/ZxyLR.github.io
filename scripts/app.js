@@ -2633,7 +2633,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=11');
+    const wk=new Worker('./scripts/gif-worker.js?v=12');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -4657,7 +4657,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=11')
+  originalsPromise=fetch('./assets/flow-originals.json?v=12')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4790,7 +4790,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=11');
+  const res=await fetch('./assets/flow-editor.html?v=12');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;

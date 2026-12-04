@@ -26,7 +26,9 @@
       const doc = view.contentDocument;
       if (!doc || !doc.head) return;
       const theme = document.documentElement.getAttribute('data-theme') || 'light';
+      const ui = document.documentElement.getAttribute('data-ui') || 'coral';
       doc.documentElement.setAttribute('data-theme', theme);
+      doc.documentElement.setAttribute('data-ui', ui);
       if (doc.getElementById('chroma-coral-theme')) return;
       const style = doc.createElement('style');
       style.id = 'chroma-coral-theme';
@@ -37,14 +39,22 @@
     }
   };
   view.addEventListener('load', paintTextStudio);
+  window.addEventListener('chroma-ui-change', (ev) => {
+    try {
+      const doc = view.contentDocument;
+      if (doc && doc.documentElement) {
+        doc.documentElement.setAttribute('data-ui', (ev.detail && ev.detail.ui) || document.documentElement.getAttribute('data-ui') || 'coral');
+      }
+    } catch {}
+  });
 
   launch.addEventListener('click', async () => {
     studio.showModal();
     if (!view.hasAttribute('srcdoc')) {
       try {
         const [htmlRes, cssRes] = await Promise.all([
-          textStudioHtml ? Promise.resolve(null) : fetch('./assets/text-studio.html?v=11'),
-          coralCssText !== null ? Promise.resolve(null) : fetch('./assets/text-studio-coral.css?v=11')
+          textStudioHtml ? Promise.resolve(null) : fetch('./assets/text-studio.html?v=12'),
+          coralCssText !== null ? Promise.resolve(null) : fetch('./assets/text-studio-coral.css?v=12')
         ]);
         if (htmlRes) {
           if (!htmlRes.ok) throw Error('加载失败 ' + htmlRes.status);

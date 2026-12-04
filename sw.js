@@ -1,19 +1,19 @@
 /* Chroma Offline Service Worker */
-const CACHE_NAME = 'chroma-cache-v11';
+const CACHE_NAME = 'chroma-cache-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles/chroma.css?v=11',
-  './styles/tokens-native.css?v=11',
-  './styles/ui-native.css?v=11',
-  './styles/tokens-btd6.css?v=11',
-  './styles/ui-btd6.css?v=11',
-  './scripts/ui-themes.js?v=11',
-  './scripts/grid-detect.js?v=11',
-  './scripts/app.js?v=11',
-  './scripts/sub-studios.js?v=11',
-  './scripts/gif-worker.js?v=11',
+  './styles/chroma.css?v=12',
+  './styles/tokens-native.css?v=12',
+  './styles/ui-native.css?v=12',
+  './styles/tokens-btd6.css?v=12',
+  './styles/ui-btd6.css?v=12',
+  './scripts/ui-themes.js?v=12',
+  './scripts/grid-detect.js?v=12',
+  './scripts/app.js?v=12',
+  './scripts/sub-studios.js?v=12',
+  './scripts/gif-worker.js?v=12',
   './assets/demo.webp',
   './assets/icon-192.png',
   './assets/icon-512.png'

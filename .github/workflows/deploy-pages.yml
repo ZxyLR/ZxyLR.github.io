@@ -1,0 +1,96 @@
+name: Build & Deploy Chroma to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Syntax check all JavaScript files
+        run: |
+          for f in scripts/*.js sw.js; do
+            node --check "$f"
+            echo "OK: $f"
+          done
+
+      - name: Build _site with automatic content-hash cache busting
+        run: |
+          python3 - << 'PYEOF'
+          import hashlib, os, re, shutil
+          from pathlib import Path
+
+          ROOT = Path(".")
+          SITE = Path("_site")
+          if SITE.exists():
+              shutil.rmtree(SITE)
+          SITE.mkdir()
+
+          INCLUDE_FILES = [
+              "index.html", "sw.js", "manifest.webmanifest",
+              "og.png", ".nojekyll"
+          ]
+          INCLUDE_DIRS = ["styles", "scripts", "assets"]
+
+          hasher = hashlib.sha256()
+          for fname in INCLUDE_FILES:
+              p = ROOT / fname
+              if p.exists():
+                  shutil.copy2(p, SITE / fname)
+                  hasher.update(p.read_bytes())
+
+          for dname in INCLUDE_DIRS:
+              src_dir = ROOT / dname
+              if src_dir.exists():
+                  shutil.copytree(src_dir, SITE / dname)
+                  for f in sorted(src_dir.rglob("*")):
+                      if f.is_file():
+                          hasher.update(str(f).encode("utf-8"))
+                          hasher.update(f.read_bytes())
+
+          build_hash = hasher.hexdigest()[:8]
+          print(f"Computed Chroma build hash: {build_hash}")
+
+          # Auto-rewrite all ?v=... and chroma-cache-v... in _site
+          targets = [
+              SITE / "index.html",
+              SITE / "sw.js",
+              *sorted((SITE / "scripts").glob("*.js")),
+          ]
+          for t in targets:
+              if not t.exists():
+                  continue
+              txt = t.read_text(encoding="utf-8")
+              txt = re.sub(r"\?v=[A-Za-z0-9_-]+", f"?v={build_hash}", txt)
+              txt = re.sub(r"chroma-cache-[A-Za-z0-9_-]+", f"chroma-cache-{build_hash}", txt)
+              t.write_text(txt, encoding="utf-8")
+          PYEOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

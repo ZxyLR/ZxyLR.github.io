@@ -375,7 +375,7 @@ function saveGradientSvg(){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0">'+stops+'</linearGradient></defs><rect width="'+width+'" height="'+height+'" fill="url(#g)"/></svg>';
  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
  link.href=url;link.download=(layer.name||'Chroma')+'-渐变.svg';
- document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  board.status='渐变 SVG 已导出';updateView();
 }
 $('gradientCss').onclick=copyGradientCss;
@@ -568,7 +568,13 @@ for(const key of TONE_KEYS){
 }
 $('toneReset').onclick=()=>{const layer=active();if(!layer)return;claimLayerScope(layer);for(const key of TONE_KEYS)layer[key]=0;renderProperties();schedule();saveLater(board)};
 $('prev').onclick=()=>{board.page--;renderPresets();saveLater(board)};$('next').onclick=()=>{board.page++;renderPresets();saveLater(board)};
-function createCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const IS_IOS=/iP(hone|ad|od)/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function createCanvas(w,h){
+ let cw=Math.max(1,Math.round(Number(w)||1)),ch=Math.max(1,Math.round(Number(h)||1));
+ const maxPixels=IS_IOS?16777216:67108864;
+ if(cw*ch>maxPixels){const sc=Math.sqrt(maxPixels/(cw*ch));cw=Math.max(1,Math.floor(cw*sc));ch=Math.max(1,Math.floor(ch*sc));}
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;return c;
+}
 function lookup(colors){
  const stops=colors.map(hex=>[1,3,5].map(j=>parseInt(hex.slice(j,j+2),16)));
  const table=new Uint8ClampedArray(256*3);
@@ -1082,6 +1088,7 @@ $('emptyCanvas').onclick=()=>pickImage(targetFor(true));
 $('layerImport').onclick=()=>pickImage({...targetFor(),replace:true});
 async function importFile(file,target){
  if(!file)return;
+ if(file.size>50*1024*1024){if(board){board.status='图片超过 50 MB 上限，请先压缩后再导入';updateView()}return;}
  const {board:b,layer,createWorkspace,replace}=target,epoch=projectEpoch;
  let gifImport=false;
  // A late decode belongs to the initiating layer, even after switching workspaces.
@@ -1096,6 +1103,7 @@ async function importFile(file,target){
   }
   const asset=await decodeAsset(url,file.name);if(epoch!==projectEpoch)return;
   if(createWorkspace){
+   if(slots.get(key)!==token)return;
    openNewWorkspace({width:asset.image.naturalWidth||asset.image.width,height:asset.image.naturalHeight||asset.image.height},asset);
    return;
   }
@@ -1230,11 +1238,20 @@ async function restore(data,decode=decodeAsset){
 }
 function saveNow(b){
  clearTimeout(timers.get(b));timers.delete(b);if(!db||!boards.includes(b))return;
- const warn=()=>{b.status='浏览器存储不可用，本次编辑仅保留在当前页面';if(b===board)updateView()};
- try{const tx=db.transaction('boards','readwrite');tx.onabort=warn;tx.objectStore('boards').put(serialize(b))}catch{warn()}
+ const warn=(err)=>{
+  const quota=err&&(err.name==='QuotaExceededError'||err.code===22||/quota/i.test(String(err.message||'')));
+  b.status=quota?'本地存储空间已满，请先导出 .chroma 备份或清理多余画板':'浏览器存储不可用，本次编辑仅保留在当前页面';
+  if(b===board)updateView();
+ };
+ try{
+  const tx=db.transaction('boards','readwrite');
+  tx.onabort=()=>warn(tx.error);
+  tx.onerror=()=>warn(tx.error);
+  tx.objectStore('boards').put(serialize(b));
+ }catch(err){warn(err)}
 }
 function saveLater(b){recordEdit(b);if(b===board)workflowUI();if(!db)return;clearTimeout(timers.get(b));timers.set(b,setTimeout(()=>saveNow(b),200))}
-function removeSaved(b){clearTimeout(timers.get(b));timers.delete(b);if(db)db.transaction('boards','readwrite').objectStore('boards').delete(b.id)}
+function removeSaved(b){clearTimeout(timers.get(b));timers.delete(b);if(!db)return;try{db.transaction('boards','readwrite').objectStore('boards').delete(b.id)}catch{}}
 window.addEventListener('pagehide',()=>{for(const b of [...timers.keys()])saveNow(b)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const b of [...timers.keys()])saveNow(b)});
 // ---------- Effect Mask 2.0 ----------
@@ -2633,7 +2650,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=12');
+    const wk=new Worker('./scripts/gif-worker.js?v=13');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -4372,7 +4389,7 @@ function scheduleStrokePreview(){
  function download(blob,suffix){
   const link=document.createElement('a'),url=URL.createObjectURL(blob);
   link.href=url;link.download=(state.name.replace(/\.[^.]*$/,'')||'Chroma')+'-像素画.'+suffix;
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  function png(){
   if(dirty||loading)return;
@@ -4495,7 +4512,7 @@ $('ptLaunch').onclick=()=>{
   const text=palette.map(color=>hex(color)).join('\n')+'\n';
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
   link.href=url;link.download=(state.name.replace(/\.[^.]*$/,'')||'Chroma')+'-调色板.hex';
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   note('调色板已导出，共 '+palette.length+' 色');
  };
  $('ptSize').onchange=e=>{state.size=e.target.value;if(state.source)outputLabels()};
@@ -4657,7 +4674,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=12')
+  originalsPromise=fetch('./assets/flow-originals.json?v=13')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4790,7 +4807,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=12');
+  const res=await fetch('./assets/flow-editor.html?v=13');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;
@@ -5486,6 +5503,7 @@ window.addEventListener('paste', (e) => {
 /* --- Chroma Enhancement: beforeunload guard, Theme Toggle & PWA SW --- */
 (() => {
   window.addEventListener('beforeunload', (e) => {
+    try { for (const b of [...timers.keys()]) saveNow(b); } catch {}
     if (window.__chromaBusyExports > 0) {
       e.preventDefault();
       e.returnValue = '';

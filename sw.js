@@ -1,19 +1,19 @@
 /* Chroma Offline Service Worker */
-const CACHE_NAME = 'chroma-cache-v12';
+const CACHE_NAME = 'chroma-cache-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles/chroma.css?v=12',
-  './styles/tokens-native.css?v=12',
-  './styles/ui-native.css?v=12',
-  './styles/tokens-btd6.css?v=12',
-  './styles/ui-btd6.css?v=12',
-  './scripts/ui-themes.js?v=12',
-  './scripts/grid-detect.js?v=12',
-  './scripts/app.js?v=12',
-  './scripts/sub-studios.js?v=12',
-  './scripts/gif-worker.js?v=12',
+  './styles/chroma.css?v=13',
+  './styles/tokens-native.css?v=13',
+  './styles/ui-native.css?v=13',
+  './styles/tokens-btd6.css?v=13',
+  './styles/ui-btd6.css?v=13',
+  './scripts/ui-themes.js?v=13',
+  './scripts/grid-detect.js?v=13',
+  './scripts/app.js?v=13',
+  './scripts/sub-studios.js?v=13',
+  './scripts/gif-worker.js?v=13',
   './assets/demo.webp',
   './assets/icon-192.png',
   './assets/icon-512.png'
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res.type === 'basic') caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
       const networkFetch = fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res.type === 'basic') caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
       }).catch(() => cached);

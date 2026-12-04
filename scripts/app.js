@@ -575,13 +575,28 @@ function createCanvas(w,h){
  if(cw*ch>maxPixels){const sc=Math.sqrt(maxPixels/(cw*ch));cw=Math.max(1,Math.floor(cw*sc));ch=Math.max(1,Math.floor(ch*sc));}
  const c=document.createElement('canvas');c.width=cw;c.height=ch;return c;
 }
+const LUT_CACHE=new Map();
+const LUT32_CACHE=new Map();
+const IS_LITTLE_ENDIAN=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+function lookupKey(colors){return colors.join(',')}
 function lookup(colors){
+ const key=lookupKey(colors);
+ const hit=LUT_CACHE.get(key);
+ if(hit)return hit;
  const stops=colors.map(hex=>[1,3,5].map(j=>parseInt(hex.slice(j,j+2),16)));
  const table=new Uint8ClampedArray(256*3);
+ const u32=new Uint32Array(256);
  for(let i=0;i<256;i++){
   const position=i*(stops.length-1)/255, left=Math.min(stops.length-2,Math.floor(position)), amount=position-left;
-  for(let ch=0;ch<3;ch++)table[i*3+ch]=stops[left][ch]*(1-amount)+stops[left+1][ch]*amount;
+  const r=Math.round(stops[left][0]*(1-amount)+stops[left+1][0]*amount);
+  const g=Math.round(stops[left][1]*(1-amount)+stops[left+1][1]*amount);
+  const b=Math.round(stops[left][2]*(1-amount)+stops[left+1][2]*amount);
+  table[i*3]=r;table[i*3+1]=g;table[i*3+2]=b;
+  u32[i]=IS_LITTLE_ENDIAN?(r|(g<<8)|(b<<16)):((r<<24)|(g<<16)|(b<<8));
  }
+ if(LUT_CACHE.size>64){const first=LUT_CACHE.keys().next().value;LUT_CACHE.delete(first);LUT32_CACHE.delete(first);}
+ LUT_CACHE.set(key,table);
+ LUT32_CACHE.set(key,u32);
  return table;
 }
 function drawNative(ctx,image,w,h,dx=0,dy=0){
@@ -589,11 +604,35 @@ function drawNative(ctx,image,w,h,dx=0,dy=0){
  ctx.drawImage(image,Math.floor((w-image.width)/2)+dx,Math.floor((h-image.height)/2)+dy);
 }
 function remap(pixels,colors,opaque=false){
- const map=lookup(colors);
+ const map=lookup(colors), key=lookupKey(colors), u32=LUT32_CACHE.get(key);
+ if(u32&&IS_LITTLE_ENDIAN&&(pixels.byteOffset&3)===0&&(pixels.byteLength&3)===0){
+  const out32=new Uint32Array(pixels.buffer,pixels.byteOffset,pixels.byteLength>>>2);
+  if(opaque){
+   for(let p=0,n=out32.length;p<n;p++){
+    const v=out32[p];
+    const luma=((v&255)*13933+((v>>>8)&255)*46871+((v>>>16)&255)*4732+32768)>>>16;
+    out32[p]=0xFF000000|u32[luma];
+   }
+  }else{
+   for(let p=0,n=out32.length;p<n;p++){
+    const v=out32[p];
+    const luma=((v&255)*13933+((v>>>8)&255)*46871+((v>>>16)&255)*4732+32768)>>>16;
+    out32[p]=(v&0xFF000000)|u32[luma];
+   }
+  }
+  return;
+ }
  for(let i=0;i<pixels.length;i+=4){
-  const idx=3*Math.round(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722);
+  const idx=3*(((pixels[i]*13933+pixels[i+1]*46871+pixels[i+2]*4732+32768)>>>16));
   pixels[i]=map[idx];pixels[i+1]=map[idx+1];pixels[i+2]=map[idx+2];if(opaque)pixels[i+3]=255;
  }
+}
+function remapCanvas(ctx,colors,w,h,opaque=false){
+ const map=lookup(colors);
+ if(window.ChromaGPU&&window.ChromaGPU.remapCanvas(ctx,map,lookupKey(colors),w,h,opaque))return;
+ const data=ctx.getImageData(0,0,w,h);
+ remap(data.data,colors,opaque);
+ ctx.putImageData(data,0,0);
 }
 function blend(ctx,image,layer){
  ctx.save();ctx.globalCompositeOperation=layer.mode;ctx.globalAlpha=layer.opacity/100;
@@ -715,7 +754,7 @@ function paintFlowLayer(ctx,layer,w,h){
   else drawNative(mctx,layer.flowAlpha.image,w,h,layerShift(layer,'offsetX'),layerShift(layer,'offsetY'));
   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.restore();
  }
- if(layer.mapped){const data=ctx.getImageData(0,0,w,h);remap(data.data,layer.colors);ctx.putImageData(data,0,0)}
+ if(layer.mapped)remapCanvas(ctx,layer.colors,w,h)
 }
 function paintSpectrumLayer(ctx,layer,w,h){
  const fw=layer.fieldW||w,fh=layer.fieldH||h;
@@ -727,7 +766,7 @@ function paintSpectrumLayer(ctx,layer,w,h){
   const mask=createCanvas(w,h);drawNative(mask.getContext('2d'),layer.asset.image,w,h,layerShift(layer,'offsetX'),layerShift(layer,'offsetY'));
   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.restore();
  }
- if(layer.mapped){const data=ctx.getImageData(0,0,w,h);remap(data.data,layer.colors);ctx.putImageData(data,0,0)}
+ if(layer.mapped)remapCanvas(ctx,layer.colors,w,h)
 }
 function layerTone(layer){
  const b=Number(layer?.brightness)||0,c=Number(layer?.contrast)||0,s=Number(layer?.saturation)||0;
@@ -890,7 +929,7 @@ function composeFrameRaw(canvas,b,original=false,scopePlan=null){
   else if(layer.kind==='effectMask')paintEffectMask(paint,layer,w,h,layer.effectMask?.use==='mask',layer.effectMask?.use==='mask'?null:ctx.canvas);
   else if(layer.asset||stroke?.layer===layer){usesRaster=true;
    raster(paint,layer,w,h);
-   if(layer.mapped){const data=paint.getImageData(0,0,w,h);remap(data.data,layer.colors);paint.putImageData(data,0,0)}
+   if(layer.mapped)remapCanvas(paint,layer.colors,w,h)
   }else if(layer.mapped&&!layer.isBase&&layer.kind!=='pixels'){
    const backdrop=ctx.getImageData(0,0,w,h),pixels=backdrop.data;coverage=new Uint8Array(w*h);
    for(let k=3,p=0;k<pixels.length;k+=4,p++){coverage[p]=pixels[k];pixels[k]=255}
@@ -2650,7 +2689,7 @@ $('gifSave').onclick=async()=>{
   }
   if(typeof Worker==='function'){
    await new Promise((resolve,reject)=>{
-    const wk=new Worker('./scripts/gif-worker.js?v=13');
+    const wk=new Worker('./scripts/gif-worker.js?v=14');
     activeGifWorker=wk;
     wk.onmessage=(ev)=>{
      const m=ev.data;
@@ -4674,7 +4713,7 @@ const projectGallery={};
 let originalsPromise=null;
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=13')
+  originalsPromise=fetch('./assets/flow-originals.json?v=14')
    .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
    .then(data=>{originals=Array.isArray(data)?data:[];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
@@ -4807,7 +4846,7 @@ function ensureOriginals(){
  let flowPackageCache='';
  async function decodeFlowPackage(){
   if(flowPackageCache)return flowPackageCache;
-  const res=await fetch('./assets/flow-editor.html?v=13');
+  const res=await fetch('./assets/flow-editor.html?v=14');
   if(!res.ok)throw Error('编辑器包加载失败 ('+res.status+')');
   flowPackageCache=await res.text();
   return flowPackageCache;

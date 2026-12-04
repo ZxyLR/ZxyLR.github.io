@@ -1,0 +1,107 @@
+/* ============================================================
+ * Chroma · Native (iOS) Unified Design Tokens
+ * Source of truth: DESIGN.md (https://stringers.io/styles/cards/native.md)
+ * Scoped under html[data-ui="native"] for multi-UI switching.
+ * ============================================================ */
+
+html[data-ui="native"] {
+  /* --- Palette (Light) --- */
+  --nt-canvas: #F6F6F4;
+  --nt-well: #ECECE9;
+  --nt-hairline: #DCDCD8;
+  --nt-ink: #111113;
+  --nt-ink-2: #6E6E73;
+  --nt-ink-3: #B4B4B9;
+  --nt-tint: #B4791F;
+  --nt-glow: #F2C97A;
+  --nt-mist: #DCE5EB;
+  --nt-glass: rgba(255, 255, 255, 0.72);
+  --nt-glass-clear: rgba(255, 255, 255, 0.50);
+  --nt-glass-solid: rgba(255, 255, 255, 0.86);
+  --nt-rim: rgba(255, 255, 255, 0.88);
+  --nt-rim-soft: rgba(255, 255, 255, 0.45);
+  --nt-shadow: 0 10px 30px rgba(17, 17, 19, 0.07);
+  --nt-chip-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --nt-error: #C2452D;
+  --nt-success: #3F7D58;
+
+  /* --- Radii (No 12-16px cards; 8px ribbon or 24/26/28px glass) --- */
+  --nt-radius-track: 4px;
+  --nt-radius-ribbon: 8px;
+  --nt-radius-tile: 24px;
+  --nt-radius-panel: 26px;
+  --nt-radius-hero: 28px;
+  --nt-radius-full: 9999px;
+
+  /* --- Spacing --- */
+  --nt-page-hero: 20px;
+  --nt-page-list: 16px;
+  --nt-panel-gap: 14px;
+  --nt-panel-pad: 18px;
+  --nt-row-h: 54px;
+  --nt-row-two-h: 66px;
+
+  /* --- Typography (System font only; PingFang SC for Chinese) --- */
+  --nt-font: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", system-ui, sans-serif;
+  --nt-t-title: 34px;
+  --nt-t-statement: 20px;
+  --nt-t-row: 17px;
+  --nt-t-label: 15px;
+  --nt-t-stamp: 13px;
+  --nt-t-caption: 12px;
+  --nt-t-tab: 10px;
+
+  /* --- Bridge existing Chroma tokens to Native tokens --- */
+  --cc-paper: var(--nt-canvas);
+  --cc-clipping: var(--nt-glass);
+  --cc-ink: var(--nt-ink);
+  --cc-ink-2: var(--nt-ink-2);
+  --cc-ink-3: var(--nt-ink-3);
+  --cc-hairline: var(--nt-hairline);
+  --cc-coral: var(--nt-tint);
+  --cc-sans: var(--nt-font);
+  --studio-paper: var(--nt-canvas);
+  --studio-white: var(--nt-glass);
+  --studio-artboard: var(--nt-well);
+  --studio-ink: var(--nt-ink);
+  --studio-muted: var(--nt-ink-2);
+  --studio-line: var(--nt-hairline);
+  --studio-accent: var(--nt-tint);
+  --studio-font: var(--nt-font);
+  --studio-radius: var(--nt-radius-panel);
+  --violet: var(--nt-tint);
+  --line: var(--nt-hairline);
+  --muted: var(--nt-ink-2);
+}
+
+html[data-ui="native"][data-theme="dark"] {
+  --nt-canvas: #0B0B0D;
+  --nt-well: #2A2A2E;
+  --nt-hairline: #303034;
+  --nt-ink: #F5F5F7;
+  --nt-ink-2: #98989F;
+  --nt-ink-3: #4A4A50;
+  --nt-tint: #E9B45C;
+  --nt-glow: #F3CB84;
+  --nt-mist: #141A20;
+  --nt-glass: rgba(44, 44, 48, 0.60);
+  --nt-glass-clear: rgba(44, 44, 48, 0.40);
+  --nt-glass-solid: rgba(34, 34, 38, 0.88);
+  --nt-rim: rgba(255, 255, 255, 0.18);
+  --nt-rim-soft: rgba(255, 255, 255, 0.06);
+  --nt-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --nt-chip-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --cc-paper: var(--nt-canvas);
+  --cc-clipping: var(--nt-glass);
+  --cc-ink: var(--nt-ink);
+  --cc-ink-2: var(--nt-ink-2);
+  --cc-ink-3: var(--nt-ink-3);
+  --cc-hairline: var(--nt-hairline);
+  --studio-paper: var(--nt-canvas);
+  --studio-white: var(--nt-glass);
+  --studio-artboard: #141417;
+  --studio-ink: var(--nt-ink);
+  --studio-muted: var(--nt-ink-2);
+  --studio-line: var(--nt-hairline);
+}

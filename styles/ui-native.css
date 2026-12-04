@@ -1,0 +1,629 @@
+/* ============================================================
+ * Chroma · Native (iOS) UI Theme
+ * Strictly scoped under html[data-ui="native"].
+ * Zero leakage when Coral or another UI style is active.
+ * ============================================================ */
+
+/* --- UI Style Switcher Control (Shared across all UI themes) --- */
+.ui-style-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--studio-muted, var(--muted));
+}
+.ui-style-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 28px;
+  padding: 0 22px 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--studio-line, var(--line));
+  background: var(--studio-white, #fff)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1.5 1.5 5 4.8 8.5 1.5' fill='none' stroke='%236E6E73' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 8px center / 9px 6px no-repeat;
+  color: var(--studio-ink, var(--ink));
+  font: 500 12px/1 var(--studio-font, sans-serif);
+  cursor: pointer;
+  width: auto;
+  min-width: 78px;
+}
+html[data-theme="dark"] .ui-style-select {
+  background-color: #232128;
+  border-color: #3a3742;
+  color: #f2efe9;
+}
+
+/* ============================================================
+ * 1. Atmosphere Backdrop (Warm Canvas + Cool Mist + Top-Right Glow)
+ * ============================================================ */
+html[data-ui="native"],
+html[data-ui="native"] body {
+  font-family: var(--nt-font);
+  color: var(--nt-ink);
+  background-color: var(--nt-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ui="native"] body {
+  position: relative;
+  background-color: var(--nt-canvas);
+  background-image:
+    radial-gradient(250px 250px at 92% 85px, rgba(242, 201, 122, 0.36) 0%, rgba(242, 201, 122, 0) 100%),
+    linear-gradient(180deg, rgba(220, 229, 235, 0.90) 0px, rgba(220, 229, 235, 0.35) 170px, rgba(246, 246, 244, 0) 340px);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+html[data-ui="native"][data-theme="dark"] body {
+  background-color: var(--nt-canvas);
+  background-image:
+    radial-gradient(260px 260px at 92% 85px, rgba(243, 203, 132, 0.16) 0%, rgba(243, 203, 132, 0) 100%),
+    linear-gradient(180deg, rgba(20, 26, 32, 0.95) 0px, rgba(20, 26, 32, 0.40) 180px, rgba(11, 11, 13, 0) 350px);
+}
+
+/* ============================================================
+ * 2. Floating Glass Topbar & Chrome (No opaque docked header)
+ * ============================================================ */
+html[data-ui="native"] header.topbar.studio-header,
+html[data-ui="native"] header.ptHeader.studio-header {
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  padding: 12px var(--nt-page-list) 8px;
+}
+
+html[data-ui="native"] .studio-brand {
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 0.5px solid var(--nt-rim);
+  box-shadow: var(--nt-shadow);
+  font-family: var(--nt-font);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--nt-ink);
+}
+
+html[data-ui="native"] .studio-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-tint);
+  box-shadow: 0 0 10px var(--nt-glow);
+}
+html[data-ui="native"] .studio-mark::before,
+html[data-ui="native"] .studio-mark::after {
+  display: none;
+}
+
+/* Segmented Control for Studio Nav */
+html[data-ui="native"] .studio-header .studio-nav {
+  background: var(--nt-well);
+  padding: 3px;
+  border-radius: var(--nt-radius-full);
+  border: 0;
+  gap: 2px;
+}
+
+html[data-ui="native"] .studio-header .studio-nav .studio-link {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--nt-radius-full);
+  border: 0;
+  background: transparent;
+  color: var(--nt-ink-2);
+  font-family: var(--nt-font);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-ui="native"] .studio-header .studio-nav [aria-current="page"].studio-link {
+  background: var(--nt-glass-solid);
+  color: var(--nt-ink);
+  font-weight: 600;
+  box-shadow: var(--nt-chip-shadow);
+}
+
+/* Floating Glass Buttons & Single Glow Primary Capsule */
+html[data-ui="native"] .btn,
+html[data-ui="native"] .actions .btn {
+  height: 44px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 0.5px solid var(--nt-rim);
+  box-shadow: var(--nt-shadow);
+  color: var(--nt-ink);
+  font-family: var(--nt-font);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+}
+
+html[data-ui="native"] .btn:active:not(:disabled) {
+  transform: scale(0.97);
+  opacity: 0.72;
+}
+
+html[data-ui="native"] #themeToggle {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: var(--nt-radius-full);
+}
+
+html[data-ui="native"] .btn.primary,
+html[data-ui="native"] dialog .btn.primary {
+  background: var(--nt-glow);
+  border: 0.5px solid var(--nt-rim);
+  color: #111113;
+  font-weight: 600;
+  box-shadow: var(--nt-shadow);
+}
+
+html[data-ui="native"] .btn.primary:hover:not(:disabled),
+html[data-ui="native"] dialog .btn.primary:hover:not(:disabled) {
+  background: var(--nt-glow);
+  filter: brightness(0.97);
+  color: #111113;
+}
+
+html[data-ui="native"] .action-orb {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+/* ============================================================
+ * 3. Workspaces Bar (Floating Capsule Track on Air)
+ * ============================================================ */
+html[data-ui="native"] .workspaces {
+  background: transparent;
+  border-bottom: 0;
+  padding: 4px var(--nt-page-list) 10px;
+  gap: 8px;
+}
+
+html[data-ui="native"] .board-tabs {
+  background: var(--nt-well);
+  padding: 3px;
+  border-radius: var(--nt-radius-full);
+  gap: 2px;
+}
+
+html[data-ui="native"] .board-tab {
+  border-radius: var(--nt-radius-full);
+  border: 0;
+  padding: 2px 6px 2px 4px;
+}
+
+html[data-ui="native"] .board-tab.active {
+  background: var(--nt-glass-solid);
+  box-shadow: var(--nt-chip-shadow);
+  border-color: transparent;
+}
+
+html[data-ui="native"] .board-tab.active .tab-name {
+  color: var(--nt-ink);
+  font-weight: 600;
+}
+
+html[data-ui="native"] .new-board,
+html[data-ui="native"] .project-actions .text-btn,
+html[data-ui="native"] .ui-style-select {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 0.5px solid var(--nt-rim);
+  color: var(--nt-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-ui="native"] .ui-style-select {
+  padding: 0 24px 0 12px;
+}
+
+/* ============================================================
+ * 4. Floating Frosted-Glass Panels (24 / 26 / 28px Corners)
+ * ============================================================ */
+html[data-ui="native"] .studio {
+  gap: var(--nt-panel-gap);
+  padding: 8px var(--nt-page-list) 20px;
+}
+
+html[data-ui="native"] .studio .panel,
+html[data-ui="native"] #ptStudio .panel {
+  background: var(--nt-glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 0.5px solid var(--nt-rim);
+  border-radius: var(--nt-radius-panel);
+  box-shadow: var(--nt-shadow);
+  overflow: hidden;
+}
+
+html[data-ui="native"] .studio .preview.panel {
+  background: var(--nt-glass-clear);
+  border-radius: var(--nt-radius-hero);
+}
+
+html[data-ui="native"] .panel-head {
+  background: transparent;
+  border-bottom: 0.5px solid var(--nt-hairline);
+  padding: 0 var(--nt-panel-pad);
+  min-height: 52px;
+}
+
+html[data-ui="native"] .title h1,
+html[data-ui="native"] .title h2 {
+  font-family: var(--nt-font);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--nt-ink);
+}
+
+html[data-ui="native"] .live {
+  background: var(--nt-well);
+  color: var(--nt-tint);
+  border-radius: var(--nt-radius-full);
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html[data-ui="native"] .live b,
+html[data-ui="native"] .status-dot {
+  background: var(--nt-tint);
+}
+
+html[data-ui="native"] .canvas-stage,
+html[data-ui="native"] #ptStage {
+  background: rgba(236, 236, 233, 0.45);
+}
+
+html[data-ui="native"][data-theme="dark"] .canvas-stage,
+html[data-ui="native"][data-theme="dark"] #ptStage {
+  background: rgba(18, 18, 22, 0.55);
+}
+
+/* Tabular numerals for all values/readouts */
+html[data-ui="native"] output,
+html[data-ui="native"] .count,
+html[data-ui="native"] #zoomValue,
+html[data-ui="native"] #pixelCoords,
+html[data-ui="native"] .frame-label,
+html[data-ui="native"] .foot-meta {
+  font-family: var(--nt-font);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui="native"] .count,
+html[data-ui="native"] output {
+  background: var(--nt-well);
+  border: 0;
+  border-radius: var(--nt-radius-full);
+  color: var(--nt-ink-2);
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ============================================================
+ * 5. List Rows (54/66px Rhythm, Inset Hairlines, Single Amber Active)
+ * ============================================================ */
+html[data-ui="native"] .layer-list {
+  padding: 6px 0;
+}
+
+html[data-ui="native"] .layer {
+  min-height: var(--nt-row-h);
+  padding: 8px var(--nt-panel-pad);
+  border-radius: 0;
+  border: 0;
+  position: relative;
+  background: transparent;
+}
+
+html[data-ui="native"] .layer + .layer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 0;
+  height: 0.5px;
+  background: var(--nt-hairline);
+}
+
+html[data-ui="native"] .layer:hover {
+  background: rgba(17, 17, 19, 0.03);
+}
+html[data-ui="native"][data-theme="dark"] .layer:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-ui="native"] .layer.selected {
+  background: rgba(242, 201, 122, 0.14);
+  border-color: transparent;
+}
+
+html[data-ui="native"] .layer.selected .layer-name {
+  font-weight: 600;
+  color: var(--nt-ink);
+}
+
+html[data-ui="native"] .layer.selected .layer-desc {
+  color: var(--nt-tint);
+}
+
+html[data-ui="native"] .thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--nt-radius-ribbon);
+}
+
+/* Presets & Chips */
+html[data-ui="native"] .family {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--nt-radius-full);
+  border: 0;
+  background: var(--nt-well);
+  color: var(--nt-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-ui="native"] .family[aria-pressed="true"] {
+  background: var(--nt-glass-solid);
+  color: var(--nt-ink);
+  font-weight: 600;
+  box-shadow: var(--nt-chip-shadow);
+}
+
+html[data-ui="native"] .preset-swatch {
+  border-radius: var(--nt-radius-ribbon);
+}
+
+html[data-ui="native"] .preset.selected .preset-swatch {
+  box-shadow: 0 0 0 2px var(--nt-canvas), 0 0 0 4px var(--nt-tint);
+}
+
+html[data-ui="native"] .preset.selected .preset-name {
+  color: var(--nt-tint);
+  font-weight: 600;
+}
+
+/* Sliders & Controls (Amber active track) */
+html[data-ui="native"] input[type="range"] {
+  height: 6px;
+  border-radius: var(--nt-radius-track);
+  background: linear-gradient(to right, var(--nt-tint) var(--amount, 50%), var(--nt-well) var(--amount, 50%));
+  accent-color: var(--nt-tint);
+}
+
+html[data-ui="native"] input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--nt-radius-full);
+  background: #FFFFFF;
+  border: 3px solid var(--nt-tint);
+  box-shadow: 0 0 12px var(--nt-glow), 0 2px 6px rgba(17, 17, 19, 0.16);
+}
+
+html[data-ui="native"] .tool[aria-pressed="true"],
+html[data-ui="native"] .text-btn[aria-pressed="true"],
+html[data-ui="native"] .jitter-pill.is-on,
+html[data-ui="native"] .size-chip.is-active,
+html[data-ui="native"] .ptChip[aria-pressed="true"] {
+  background: rgba(242, 201, 122, 0.24);
+  border-color: transparent;
+  color: var(--nt-tint);
+  font-weight: 600;
+}
+
+/* Dialogs & Sub-Studios */
+html[data-ui="native"] dialog:not(#textStudio):not(#ptStudio):not(#flowStudio),
+html[data-ui="native"] #flowGallery,
+html[data-ui="native"] #ptCropDialog {
+  background: var(--nt-glass-solid);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 0.5px solid var(--nt-rim);
+  border-radius: var(--nt-radius-hero);
+  box-shadow: var(--nt-shadow);
+  color: var(--nt-ink);
+}
+
+html[data-ui="native"] #ptStudio {
+  background-color: var(--nt-canvas);
+  background-image:
+    radial-gradient(250px 250px at 92% 85px, rgba(242, 201, 122, 0.32) 0%, rgba(242, 201, 122, 0) 100%),
+    linear-gradient(180deg, rgba(220, 229, 235, 0.85) 0px, rgba(246, 246, 244, 0) 320px);
+}
+html[data-ui="native"][data-theme="dark"] #ptStudio {
+  background-image:
+    radial-gradient(250px 250px at 92% 85px, rgba(243, 203, 132, 0.14) 0%, rgba(243, 203, 132, 0) 100%),
+    linear-gradient(180deg, rgba(20, 26, 32, 0.92) 0px, rgba(11, 11, 13, 0) 320px);
+}
+
+html[data-ui="native"] footer {
+  background: transparent;
+  border-top: 0;
+  color: var(--nt-ink-2);
+}
+
+/* ============================================================
+ * 6. Mobile Native Experience (Floating Glass Capsule Tab Bar & 28px Sheets)
+ * ============================================================ */
+@media (max-width: 780px) {
+  html[data-ui="native"] body.mobile-dock-ready {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html[data-ui="native"] header.topbar.studio-header {
+    padding: 10px 16px 6px;
+    gap: 8px;
+  }
+
+  html[data-ui="native"] .topbar .actions {
+    display: flex;
+    width: auto;
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  html[data-ui="native"] .topbar .actions .btn {
+    width: auto;
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  html[data-ui="native"] .topbar .actions #import {
+    width: 44px;
+    padding: 0;
+  }
+  html[data-ui="native"] .topbar .actions #import .action-label {
+    display: none;
+  }
+
+  html[data-ui="native"] .studio {
+    padding: 6px 16px 16px;
+    gap: var(--nt-panel-gap);
+  }
+
+  /* Floating Glass Capsule Tab Bar (62pt tall, hovering above bottom edge) */
+  html[data-ui="native"] #mobileDock {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    height: 62px;
+    padding: 4px;
+    border-radius: var(--nt-radius-full);
+    background: var(--nt-glass);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 0.5px solid var(--nt-rim);
+    box-shadow: var(--nt-shadow);
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    z-index: 95;
+  }
+
+  html[data-ui="native"] #mobileDock button {
+    flex: 1;
+    height: 100%;
+    border: 0;
+    border-radius: var(--nt-radius-full);
+    background: transparent;
+    color: var(--nt-ink);
+    font-family: var(--nt-font);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.22s ease, color 0.22s ease, transform 0.16s ease;
+  }
+
+  html[data-ui="native"] #mobileDock button:active {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+
+  html[data-ui="native"] #mobileDock button[aria-expanded="true"],
+  html[data-ui="native"] #mobileDock button.is-active {
+    background: var(--nt-well);
+    color: var(--nt-tint);
+  }
+
+  html[data-ui="native"] #mobileDock .dock-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--nt-radius-full);
+    background: rgba(17, 17, 19, 0.06);
+    color: var(--nt-ink-2);
+  }
+  html[data-ui="native"] #mobileDock button[aria-expanded="true"] .dock-count,
+  html[data-ui="native"] #mobileDock button.is-active .dock-count {
+    background: rgba(242, 201, 122, 0.28);
+    color: var(--nt-tint);
+  }
+
+  /* Floating 28px Frosted-Glass Bottom Sheets */
+  html[data-ui="native"] body.mobile-dock-ready .studio .layer-panel,
+  html[data-ui="native"] body.mobile-dock-ready .studio .properties,
+  html[data-ui="native"] body.mobile-dock-ready .studio .presets {
+    left: 12px;
+    right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    max-height: min(50dvh, 480px);
+    border-radius: var(--nt-radius-hero);
+    background: var(--nt-glass-solid);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 0.5px solid var(--nt-rim);
+    box-shadow: var(--nt-shadow);
+  }
+
+  html[data-ui="native"] body.mobile-dock-ready .studio .layer-panel::before,
+  html[data-ui="native"] body.mobile-dock-ready .studio .properties::before,
+  html[data-ui="native"] body.mobile-dock-ready .studio .presets::before {
+    width: 36px;
+    height: 5px;
+    margin: 9px auto 2px;
+    border-radius: var(--nt-radius-full);
+    background: var(--nt-ink-3);
+  }
+
+  html[data-ui="native"] body.mobile-dock-ready .studio .layer-panel > .panel-head,
+  html[data-ui="native"] body.mobile-dock-ready .studio .properties > .panel-head,
+  html[data-ui="native"] body.mobile-dock-ready .studio .presets > .panel-head {
+    background: transparent;
+  }
+}
+
+/* The base topbar primary rule outranks the skin primary; restore Native glow capsule. */
+html[data-ui="native"] header.studio-header .actions .btn.primary,
+html[data-ui="native"] header.ptHeader .actions .btn.primary {
+  background: var(--nt-glow);
+  border: 0.5px solid var(--nt-rim);
+  color: #111113;
+  box-shadow: var(--nt-shadow);
+}
+html[data-ui="native"] header.studio-header .actions .btn.primary:hover:not(:disabled),
+html[data-ui="native"] header.ptHeader .actions .btn.primary:hover:not(:disabled) {
+  background: var(--nt-glow);
+  color: #111113;
+  filter: brightness(0.97);
+}
+html[data-ui="native"] header.studio-header .actions .btn.primary .action-orb,
+html[data-ui="native"] header.ptHeader .actions .btn.primary .action-orb {
+  color: #111113;
+}
+
+/* Keep the layer add action in the Native amber family instead of the base violet. */
+html[data-ui="native"] .add-actions #add {
+  background: rgba(242, 201, 122, 0.24);
+  border-color: transparent;
+  color: var(--nt-tint);
+  box-shadow: none;
+}
+html[data-ui="native"] .add-actions #add:hover:not(:disabled) {
+  background: rgba(242, 201, 122, 0.38);
+  color: var(--nt-tint);
+}

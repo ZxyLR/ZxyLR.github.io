@@ -1,0 +1,97 @@
+/* ============================================================
+ * Chroma · Bloons TD 6 (气球塔防6) Unified Design Tokens
+ * Scoped under html[data-ui="btd6"] for multi-UI switching.
+ * Canvas preview stage stays strictly neutral grey for color accuracy.
+ * ============================================================ */
+
+html[data-ui="btd6"] {
+  /* --- Wood & Parchment Surfaces (Light) --- */
+  --btd-bg: #9C6D3D;
+  --btd-bg-stripe: #936537;
+  --btd-wood: #C59A63;
+  --btd-wood-light: #DBB57E;
+  --btd-wood-well: #8E6034;
+  --btd-wood-deep: #724924;
+  --btd-rim: #ECCE9B;
+  --btd-stroke: #4E2B11;
+  --btd-paper: #F7ECDA;
+  --btd-ink: #3B200B;
+  --btd-ink-2: #6B4423;
+  --btd-stage-bg: #E6E4DF;
+
+  /* --- Iconic Glossy 3D Jelly Button Colors --- */
+  --btd-green-top: #88EE35;
+  --btd-green-bot: #37B512;
+  --btd-green-edge: #1E6A08;
+
+  --btd-blue-top: #55C9FF;
+  --btd-blue-bot: #1A88E8;
+  --btd-blue-edge: #0D4E94;
+
+  --btd-gold-top: #FFE54F;
+  --btd-gold-bot: #F4A300;
+  --btd-gold-edge: #9A5F00;
+
+  --btd-red-top: #FF6B59;
+  --btd-red-bot: #D92B20;
+  --btd-red-edge: #7E140E;
+
+  /* --- Typography & Radii --- */
+  --btd-font: "PingFang SC", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --btd-outline-sm:
+    -1px -1px 0 #3E210B, 1px -1px 0 #3E210B,
+    -1px  1px 0 #3E210B, 1px  1px 0 #3E210B,
+     0px  2px 0 rgba(45, 22, 6, 0.55);
+  --btd-radius-panel: 18px;
+  --btd-radius-card: 13px;
+  --btd-radius-btn: 12px;
+  --btd-radius-pill: 9999px;
+
+  /* --- Bridge existing Chroma variables --- */
+  --cc-paper: var(--btd-bg);
+  --cc-clipping: var(--btd-wood);
+  --cc-ink: var(--btd-ink);
+  --cc-ink-2: var(--btd-ink-2);
+  --cc-hairline: var(--btd-wood-deep);
+  --cc-coral: var(--btd-gold-bot);
+  --cc-sans: var(--btd-font);
+  --studio-paper: var(--btd-bg);
+  --studio-white: var(--btd-wood);
+  --studio-artboard: var(--btd-stage-bg);
+  --studio-ink: var(--btd-ink);
+  --studio-muted: var(--btd-ink-2);
+  --studio-line: var(--btd-stroke);
+  --studio-accent: var(--btd-green-bot);
+  --studio-font: var(--btd-font);
+  --studio-radius: var(--btd-radius-panel);
+  --violet: var(--btd-gold-bot);
+  --line: var(--btd-wood-deep);
+  --muted: var(--btd-ink-2);
+}
+
+html[data-ui="btd6"][data-theme="dark"] {
+  /* --- Shadow Walnut / Night Map Mode --- */
+  --btd-bg: #1D1612;
+  --btd-bg-stripe: #19130F;
+  --btd-wood: #2F241C;
+  --btd-wood-light: #3E3026;
+  --btd-wood-well: #211913;
+  --btd-wood-deep: #15100C;
+  --btd-rim: #7A5C39;
+  --btd-stroke: #0F0A07;
+  --btd-paper: #261D17;
+  --btd-ink: #F7ECDA;
+  --btd-ink-2: #C9B293;
+  --btd-stage-bg: #18171B;
+
+  --cc-paper: var(--btd-bg);
+  --cc-clipping: var(--btd-wood);
+  --cc-ink: var(--btd-ink);
+  --cc-ink-2: var(--btd-ink-2);
+  --studio-paper: var(--btd-bg);
+  --studio-white: var(--btd-wood);
+  --studio-artboard: var(--btd-stage-bg);
+  --studio-ink: var(--btd-ink);
+  --studio-muted: var(--btd-ink-2);
+  --studio-line: var(--btd-rim);
+}

@@ -1,0 +1,645 @@
+/* ============================================================
+ * Chroma · Bloons TD 6 (气球塔防6) UI Theme
+ * Strictly scoped under html[data-ui="btd6"].
+ * ============================================================ */
+
+@keyframes btd-float {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50%      { transform: translateY(-3px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui="btd6"] .studio-mark,
+  html[data-ui="btd6"] .studio-brand::after,
+  html[data-ui="btd6"] .empty-canvas::before {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+ * 1. Wood-Plank Backdrop & Base Type
+ * ============================================================ */
+html[data-ui="btd6"],
+html[data-ui="btd6"] body {
+  font-family: var(--btd-font);
+  color: var(--btd-ink);
+  background-color: var(--btd-bg);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--btd-bg) 0px,
+    var(--btd-bg) 56px,
+    var(--btd-bg-stripe) 56px,
+    var(--btd-bg-stripe) 58px
+  );
+}
+
+/* ============================================================
+ * 2. Topbar Wood Banner + Pure-CSS Red & Blue Bloon Accents
+ * ============================================================ */
+html[data-ui="btd6"] header.topbar.studio-header,
+html[data-ui="btd6"] header.ptHeader.studio-header {
+  background: linear-gradient(180deg, var(--btd-wood-light) 0%, var(--btd-wood) 100%);
+  border-bottom: 3px solid var(--btd-stroke);
+  box-shadow: inset 0 2px 0 var(--btd-rim), 0 4px 12px rgba(32, 16, 4, 0.28);
+  color: #FFFFFF;
+}
+
+html[data-ui="btd6"] .studio-brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 10px;
+  border-radius: var(--btd-radius-pill);
+  background: var(--btd-wood-deep);
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 var(--btd-rim);
+  font-family: var(--btd-font);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+
+/* Pure-CSS Red Bloon next to brand */
+html[data-ui="btd6"] .studio-mark {
+  position: relative;
+  width: 17px;
+  height: 21px;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 32% 28%, #FFB4A8 0%, #FF473A 35%, #C81D14 100%);
+  border: 2px solid #4E120A;
+  box-shadow: inset -2px -3px 0 rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.28);
+  animation: btd-float 3.2s ease-in-out infinite;
+}
+html[data-ui="btd6"] .studio-mark::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 4px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(-18deg);
+}
+html[data-ui="btd6"] .studio-mark::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 4px solid #C81D14;
+}
+
+/* Pure-CSS Blue Bloon companion right of Chroma. */
+html[data-ui="btd6"] .studio-brand::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 16px;
+  margin-left: 2px;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 32% 28%, #BCEAFF 0%, #2AA4FF 38%, #0F62C4 100%);
+  border: 1.8px solid #0B2E5E;
+  box-shadow: inset -1.5px -2px 0 rgba(0, 0, 0, 0.22), 0 2px 3px rgba(0, 0, 0, 0.25);
+  animation: btd-float 3.6s ease-in-out -1.4s infinite;
+}
+
+/* Studio Nav Wooden Tabs */
+html[data-ui="btd6"] .studio-header .studio-nav {
+  background: var(--btd-wood-deep);
+  padding: 4px;
+  border-radius: 14px;
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  gap: 5px;
+}
+
+html[data-ui="btd6"] .studio-header .studio-nav .studio-link {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #F5E2C4;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+html[data-ui="btd6"] .studio-header .studio-nav button.studio-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+html[data-ui="btd6"] .studio-header .studio-nav [aria-current="page"].studio-link {
+  background: linear-gradient(180deg, var(--btd-gold-top) 0%, var(--btd-gold-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 0 var(--btd-gold-edge), 0 0 0 1.5px var(--btd-stroke);
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+
+/* ============================================================
+ * 3. Glossy 3D Jelly Buttons (Green Primary / Blue Secondary)
+ * ============================================================ */
+html[data-ui="btd6"] .btn,
+html[data-ui="btd6"] .actions .btn {
+  position: relative;
+  border-radius: var(--btd-radius-btn);
+  background: linear-gradient(180deg, var(--btd-blue-top) 0%, var(--btd-blue-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 var(--btd-blue-edge),
+    0 0 0 2px var(--btd-stroke);
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: var(--btd-outline-sm);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+}
+
+html[data-ui="btd6"] .btn:hover:not(:disabled),
+html[data-ui="btd6"] .actions .btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #6FD3FF 0%, #2496F6 100%);
+  filter: brightness(1.04);
+}
+
+html[data-ui="btd6"] .btn:active:not(:disabled),
+html[data-ui="btd6"] .actions .btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 var(--btd-blue-edge),
+    0 0 0 2px var(--btd-stroke);
+}
+
+/* Iconic Bright-Green UPGRADES Primary Button */
+html[data-ui="btd6"] .btn.primary,
+html[data-ui="btd6"] dialog .btn.primary {
+  background: linear-gradient(180deg, var(--btd-green-top) 0%, var(--btd-green-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.58),
+    0 4px 0 var(--btd-green-edge),
+    0 0 0 2px var(--btd-stroke);
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+
+html[data-ui="btd6"] .btn.primary:hover:not(:disabled),
+html[data-ui="btd6"] dialog .btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #9AF54B 0%, #42C61B 100%);
+}
+
+html[data-ui="btd6"] .btn.primary:active:not(:disabled),
+html[data-ui="btd6"] dialog .btn.primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 var(--btd-green-edge),
+    0 0 0 2px var(--btd-stroke);
+}
+
+html[data-ui="btd6"] .action-orb {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+/* ============================================================
+ * 4. Workspaces Bar (Recessed Wooden Channel)
+ * ============================================================ */
+html[data-ui="btd6"] .workspaces {
+  background: var(--btd-wood-well);
+  border-bottom: 3px solid var(--btd-stroke);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+html[data-ui="btd6"] .board-tab {
+  border-radius: 10px;
+  border: 2px solid transparent;
+  color: #F7E5C8;
+}
+
+html[data-ui="btd6"] .board-tab.active {
+  background: linear-gradient(180deg, var(--btd-wood-light) 0%, var(--btd-wood) 100%);
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 1.5px 0 var(--btd-rim), 0 2px 0 var(--btd-wood-deep);
+}
+
+html[data-ui="btd6"] .board-tab.active .tab-name {
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: var(--btd-outline-sm);
+}
+
+html[data-ui="btd6"] .new-board,
+html[data-ui="btd6"] .project-actions .text-btn,
+html[data-ui="btd6"] .ui-style-select {
+  border-radius: 10px;
+  background: var(--btd-wood-deep);
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 1px 0 var(--btd-rim);
+  color: #FFF4DF;
+  font-weight: 700;
+}
+
+/* ============================================================
+ * 5. Wooden Upgrade Panels & Neutral Canvas Viewport
+ * ============================================================ */
+html[data-ui="btd6"] .studio .panel,
+html[data-ui="btd6"] #ptStudio .panel {
+  background: linear-gradient(180deg, var(--btd-wood-light) 0%, var(--btd-wood) 100%);
+  border: 3px solid var(--btd-stroke);
+  border-radius: var(--btd-radius-panel);
+  box-shadow:
+    inset 0 2px 0 var(--btd-rim),
+    0 5px 0 rgba(48, 24, 6, 0.35);
+  color: var(--btd-ink);
+}
+
+html[data-ui="btd6"] .panel-head {
+  background: var(--btd-wood-deep);
+  border-bottom: 2.5px solid var(--btd-stroke);
+  color: #FFFFFF;
+}
+
+html[data-ui="btd6"] .panel-head .title h1,
+html[data-ui="btd6"] .panel-head .title h2 {
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: var(--btd-outline-sm);
+}
+
+html[data-ui="btd6"] .panel-head .title > .ico,
+html[data-ui="btd6"] .panel-head .text-btn,
+html[data-ui="btd6"] .panel-head .icon {
+  color: #F8E6C8;
+}
+
+/* Live Badge with Mini Red Bloon */
+html[data-ui="btd6"] .live {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--btd-radius-pill);
+  color: #FFE54F;
+  font-weight: 800;
+  padding: 2px 8px;
+}
+
+html[data-ui="btd6"] .live b {
+  width: 8px;
+  height: 10px;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 32% 28%, #FFB4A8 0%, #FF473A 45%, #C81D14 100%);
+  border: 1px solid #4E120A;
+}
+
+/* STRICTLY NEUTRAL CANVAS STAGE (Protects Color-Mapping Accuracy) */
+html[data-ui="btd6"] .canvas-stage,
+html[data-ui="btd6"] #ptStage {
+  background: var(--btd-stage-bg);
+  box-shadow: inset 0 0 0 3px var(--btd-wood-deep);
+}
+
+/* Empty Canvas State with Pure-CSS Red & Blue Bloon Pair (Vanishes when image loads) */
+html[data-ui="btd6"] .empty-canvas {
+  position: relative;
+  padding-top: 52px;
+  background: var(--btd-paper);
+  border: 3px dashed var(--btd-stroke);
+  border-radius: var(--btd-radius-panel);
+  color: var(--btd-ink);
+  box-shadow: 0 6px 0 rgba(58, 31, 11, 0.2);
+}
+
+html[data-ui="btd6"] .empty-canvas::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 22px;
+  height: 27px;
+  margin-left: -18px;
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 32% 28%, #FFB4A8 0%, #FF473A 40%, #C81D14 100%);
+  border: 2px solid #4E120A;
+  box-shadow:
+    19px 4px 0 -2px #2AA4FF,
+    19px 4px 0 0px #0B2E5E;
+  animation: btd-float 3s ease-in-out infinite;
+}
+
+/* ============================================================
+ * 6. Layer Slots (Upgrade Track Cards) & Preset Tower Grid
+ * ============================================================ */
+html[data-ui="btd6"] .layer-list {
+  background: var(--btd-wood-well);
+  margin: 10px;
+  padding: 8px;
+  border-radius: var(--btd-radius-card);
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+html[data-ui="btd6"] .layer {
+  background: var(--btd-wood);
+  border: 2px solid var(--btd-stroke);
+  border-radius: 11px;
+  box-shadow: inset 0 1.5px 0 var(--btd-rim), 0 2px 0 rgba(48, 24, 6, 0.3);
+  color: var(--btd-ink);
+}
+
+html[data-ui="btd6"] .layer:hover {
+  background: var(--btd-wood-light);
+}
+
+html[data-ui="btd6"] .layer.selected {
+  background: linear-gradient(180deg, var(--btd-gold-top) 0%, var(--btd-gold-bot) 100%);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 2px var(--btd-stroke), 0 3px 0 var(--btd-gold-edge);
+  color: #3A1F0B;
+}
+
+html[data-ui="btd6"] .layer.selected .layer-name {
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: var(--btd-outline-sm);
+}
+
+html[data-ui="btd6"] .layer.selected .layer-desc {
+  color: #4A280D;
+  font-weight: 700;
+}
+
+/* Preset Swatches as Monkey Tower Cards */
+html[data-ui="btd6"] .preset {
+  background: var(--btd-wood-well) !important;
+  border: 2px solid var(--btd-stroke);
+  border-radius: 11px;
+  padding: 4px;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.22);
+}
+
+html[data-ui="btd6"] .preset.selected {
+  background: linear-gradient(180deg, var(--btd-gold-top) 0%, var(--btd-gold-bot) 100%) !important;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px var(--btd-stroke), 0 3px 0 var(--btd-gold-edge);
+}
+
+html[data-ui="btd6"] .preset-name {
+  color: #FFF4DF;
+  font-weight: 700;
+  text-align: center;
+  margin: 5px 0 1px;
+}
+
+html[data-ui="btd6"] .preset.selected .preset-name {
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+
+/* Inputs, Selects & Gold Sliders */
+html[data-ui="btd6"] select:not(.ui-style-select),
+html[data-ui="btd6"] input[type="text"],
+html[data-ui="btd6"] input[type="number"],
+html[data-ui="btd6"] input[type="search"],
+html[data-ui="btd6"] output,
+html[data-ui="btd6"] .count {
+  background: var(--btd-paper);
+  border: 2px solid var(--btd-stroke);
+  border-radius: 9px;
+  color: var(--btd-ink);
+  font-weight: 600;
+}
+
+html[data-ui="btd6"] input[type="range"] {
+  height: 8px;
+  border-radius: var(--btd-radius-pill);
+  border: 1.5px solid var(--btd-stroke);
+  background: linear-gradient(to right, var(--btd-gold-bot) var(--amount, 50%), var(--btd-wood-deep) var(--amount, 50%));
+  accent-color: var(--btd-gold-bot);
+}
+
+html[data-ui="btd6"] input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE54F 100%);
+  border: 2.5px solid var(--btd-stroke);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-ui="btd6"] .family {
+  background: var(--btd-wood-deep);
+  border: 2px solid var(--btd-stroke);
+  color: #F6E2C4;
+  font-weight: 700;
+}
+
+html[data-ui="btd6"] .family[aria-pressed="true"],
+html[data-ui="btd6"] .tool[aria-pressed="true"],
+html[data-ui="btd6"] .size-chip.is-active,
+html[data-ui="btd6"] .ptChip[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--btd-gold-top) 0%, var(--btd-gold-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--btd-stroke);
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+
+/* Dialogs & Pixel Studio */
+html[data-ui="btd6"] dialog:not(#textStudio):not(#ptStudio):not(#flowStudio),
+html[data-ui="btd6"] #flowGallery,
+html[data-ui="btd6"] #ptCropDialog {
+  background: linear-gradient(180deg, var(--btd-wood-light) 0%, var(--btd-wood) 100%);
+  border: 3.5px solid var(--btd-stroke);
+  border-radius: 20px;
+  box-shadow: inset 0 2px 0 var(--btd-rim), 0 14px 40px rgba(0, 0, 0, 0.45);
+  color: var(--btd-ink);
+}
+
+html[data-ui="btd6"] #ptStudio {
+  background-color: var(--btd-bg);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--btd-bg) 0px,
+    var(--btd-bg) 56px,
+    var(--btd-bg-stripe) 56px,
+    var(--btd-bg-stripe) 58px
+  );
+}
+
+html[data-ui="btd6"] footer {
+  background: var(--btd-wood-deep);
+  border-top: 3px solid var(--btd-stroke);
+  color: #F2DEC0;
+}
+
+/* ============================================================
+ * 7. Mobile Wooden Tray Dock & Chunky Upgrade Drawers
+ * ============================================================ */
+@media (max-width: 780px) {
+  html[data-ui="btd6"] #mobileDock {
+    background: linear-gradient(180deg, var(--btd-wood-well) 0%, var(--btd-wood-deep) 100%);
+    border-top: 3px solid var(--btd-stroke);
+    box-shadow: inset 0 2px 0 var(--btd-rim), 0 -4px 16px rgba(0, 0, 0, 0.3);
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  html[data-ui="btd6"] #mobileDock button {
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--btd-blue-top) 0%, var(--btd-blue-bot) 100%);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 3px 0 var(--btd-blue-edge), 0 0 0 1.5px var(--btd-stroke);
+    color: #FFFFFF;
+    font-weight: 800;
+    text-shadow: var(--btd-outline-sm);
+  }
+
+  html[data-ui="btd6"] #mobileDock button[aria-expanded="true"],
+  html[data-ui="btd6"] #mobileDock button.is-active {
+    background: linear-gradient(180deg, var(--btd-green-top) 0%, var(--btd-green-bot) 100%);
+    box-shadow: 0 3px 0 var(--btd-green-edge), 0 0 0 1.5px var(--btd-stroke);
+  }
+
+  html[data-ui="btd6"] body.mobile-dock-ready .studio .layer-panel,
+  html[data-ui="btd6"] body.mobile-dock-ready .studio .properties,
+  html[data-ui="btd6"] body.mobile-dock-ready .studio .presets {
+    background: linear-gradient(180deg, var(--btd-wood-light) 0%, var(--btd-wood) 100%);
+    border: 3px solid var(--btd-stroke);
+    border-radius: 20px 20px 0 0;
+    box-shadow: inset 0 2px 0 var(--btd-rim), 0 -10px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ID-specific dialog controls need to outrank the base Coral selectors. */
+html[data-ui="btd6"] #exportDialog select,
+html[data-ui="btd6"] #exportDialog input[type="number"],
+html[data-ui="btd6"] #exportDialog input[type="text"],
+html[data-ui="btd6"] #ptStudio select,
+html[data-ui="btd6"] #ptStudio input[type="number"],
+html[data-ui="btd6"] #ptStudio input[type="text"],
+html[data-ui="btd6"] #flowGallery select,
+html[data-ui="btd6"] #flowGallery input,
+html[data-ui="btd6"] #flowStudio select,
+html[data-ui="btd6"] #flowStudio input,
+html[data-ui="btd6"] #ptCropDialog select,
+html[data-ui="btd6"] #ptCropDialog input[type="number"],
+html[data-ui="btd6"] #ptCropDialog input[type="text"] {
+  background: var(--btd-paper);
+  border: 2px solid var(--btd-stroke);
+  border-radius: 9px;
+  color: var(--btd-ink);
+  font-weight: 600;
+}
+
+/* Pixel Studio uses ID selectors for its action buttons and helper text. */
+html[data-ui="btd6"] #ptStudio .btn {
+  background: linear-gradient(180deg, var(--btd-blue-top) 0%, var(--btd-blue-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 var(--btd-blue-edge),
+    0 0 0 2px var(--btd-stroke);
+  color: #FFFFFF;
+  font-weight: 800;
+  text-shadow: var(--btd-outline-sm);
+}
+html[data-ui="btd6"] #ptStudio .btn.primary {
+  background: linear-gradient(180deg, var(--btd-green-top) 0%, var(--btd-green-bot) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.58),
+    0 4px 0 var(--btd-green-edge),
+    0 0 0 2px var(--btd-stroke);
+}
+html[data-ui="btd6"] #ptStudio .btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+html[data-ui="btd6"] #ptStudio .btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 var(--btd-blue-edge),
+    0 0 0 2px var(--btd-stroke);
+}
+html[data-ui="btd6"] #ptStudio .ptMeta span,
+html[data-ui="btd6"] #ptStudio .ptGroup small,
+html[data-ui="btd6"] #ptStudio .ptTone label,
+html[data-ui="btd6"] #ptStudio .ptSlider,
+html[data-ui="btd6"] #ptStudio .ptLabel {
+  color: var(--btd-ink);
+}
+
+/* The base topbar primary rule outranks the skin primary; restore BTD6 green jelly. */
+html[data-ui="btd6"] header.studio-header .actions .btn.primary,
+html[data-ui="btd6"] header.ptHeader .actions .btn.primary {
+  background: linear-gradient(180deg, var(--btd-green-top) 0%, var(--btd-green-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.58),
+    0 4px 0 var(--btd-green-edge),
+    0 0 0 2px var(--btd-stroke);
+  color: #FFFFFF;
+  text-shadow: var(--btd-outline-sm);
+}
+html[data-ui="btd6"] header.studio-header .actions .btn.primary:hover:not(:disabled),
+html[data-ui="btd6"] header.ptHeader .actions .btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #9AF54B 0%, #42C61B 100%);
+  color: #FFFFFF;
+}
+
+/* Secondary text actions on wooden panels need a light label. */
+html[data-ui="btd6"] .studio .text-btn {
+  color: #FFF4DF;
+}
+html[data-ui="btd6"] .studio .text-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.12);
+  color: #FFFFFF;
+}
+
+/* Quick-add and merge actions sit on a light base chip; give them wooden chips. */
+html[data-ui="btd6"] .studio .add-actions .text-btn,
+html[data-ui="btd6"] .studio .layer-tools.merge-tools .text-btn {
+  background: var(--btd-wood-deep);
+  border: 2px solid var(--btd-stroke);
+  box-shadow: inset 0 1px 0 var(--btd-rim);
+  color: #FFF4DF;
+}
+html[data-ui="btd6"] .studio .add-actions .text-btn:hover:not(:disabled),
+html[data-ui="btd6"] .studio .layer-tools.merge-tools .text-btn:hover:not(:disabled) {
+  background: var(--btd-wood-well);
+  color: #FFFFFF;
+}
+
+/* Crop dialog helper copy is still using the neutral Coral grey. */
+html[data-ui="btd6"] #ptCropDialog header span,
+html[data-ui="btd6"] #ptCropDialog > p,
+html[data-ui="btd6"] #ptCropDialog .ptCropValues label,
+html[data-ui="btd6"] #ptCropDialog .ptCropSizes .lbl,
+html[data-ui="btd6"] #ptCropDialog #ptCropGrid,
+html[data-ui="btd6"] #ptCropDialog footer #ptCropAll {
+  color: #F7ECDA;
+}
+
+/* The shared add-layer control otherwise stays Coral violet. */
+html[data-ui="btd6"] .add-actions #add {
+  background: linear-gradient(180deg, var(--btd-gold-top) 0%, var(--btd-gold-bot) 100%);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 0 var(--btd-gold-edge), 0 0 0 2px var(--btd-stroke);
+  color: #3B200B;
+}
+html[data-ui="btd6"] .add-actions #add:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFF06A 0%, #FFB51A 100%);
+  color: #3B200B;
+}

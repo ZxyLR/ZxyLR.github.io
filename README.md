@@ -10,7 +10,8 @@
 - **像素画转换与网格自动识别**：内置 Web Worker 像素网格探测、裁切预设与色彩抖动控制。
 - **精灵帧动画与后台 GIF 导出**：基于独立 Web Worker 编码 GIF，导出过程不阻塞界面交互。
 - **按需懒加载与离线 PWA**：子工作台（Flow 编辑器、Flow 图库、渐变文字）按需加载，支持安装到桌面并离线使用。
-- **浅色 / 暗色工作台切换**：顶栏一键切换浅色与中性暗色界面，减少环境光对色彩判断的干扰。
+- **浅色 / 暗色工作台切换**：顶栏与工作台栏均可一键切换浅色与暗色界面，减少环境光对色彩判断的干扰。
+- **多套界面风格**：Coral（默认）、Native（iOS 玻璃拟态）、BTD6（气球塔防6 木质卡通）三套皮肤，可在工作台栏实时切换并独立记忆。
 - **画布滚轮分区导航**：滚轮落在实际像素上保持缩放与 Shift 调笔宽；落在画布框内的空白留白区则纵向平移画布，放大查看长序列时不再误触缩放。
 
 ## 目录结构
@@ -20,10 +21,16 @@
 ├── index.html                  # 主入口（已拆包瘦身）
 ├── manifest.webmanifest        # PWA 应用清单
 ├── sw.js                       # 离线缓存 Service Worker
+├── DESIGN.md                   # Native / BTD6 视觉规范
 ├── styles/
-│   └── chroma.css              # 合并后的样式表与暗色主题层
+│   ├── chroma.css              # 合并后的基础样式表与暗色主题层
+│   ├── tokens-native.css       # Native 设计变量
+│   ├── ui-native.css           # Native 玻璃拟态皮肤
+│   ├── tokens-btd6.css         # BTD6 设计变量
+│   └── ui-btd6.css             # BTD6 木质卡通皮肤
 ├── scripts/
 │   ├── app.js                  # 主工作台逻辑、暗色切换与防误关保护
+│   ├── ui-themes.js            # 多界面风格切换与持久化
 │   ├── grid-detect.js          # 像素网格探测模块
 │   ├── gif-worker.js           # 独立 Web Worker GIF 编码器
 │   └── sub-studios.js          # 渐变文字桥接、移动端抽屉与帮助弹窗

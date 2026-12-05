@@ -31,6 +31,12 @@ jobs:
             echo "OK: $f"
           done
 
+      - name: Design gate unit tests
+        run: python3 -m unittest discover -s tests -p 'test_lint_design.py'
+
+      - name: Design gate
+        run: python3 scripts/lint_design.py
+
       - name: Build _site with automatic content-hash cache busting
         run: |
           python3 - << 'PYEOF'

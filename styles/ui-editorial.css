@@ -1,0 +1,1681 @@
+/* ============================================================
+ * Chroma · Editorial (极简编辑风) UI
+ * Paper, ink, one brick-red accent, hairlines, no shadows.
+ * Strictly scoped under html[data-ui="editorial"].
+ * ============================================================ */
+
+html[data-ui="editorial"] body {
+  background: var(--ed-paper);
+  background-image: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+  line-height: var(--ed-leading-body);
+}
+
+html[data-ui="editorial"] button,
+html[data-ui="editorial"] input,
+html[data-ui="editorial"] select,
+html[data-ui="editorial"] textarea,
+html[data-ui="editorial"] output,
+html[data-ui="editorial"] small {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] ::selection {
+  background: var(--ed-accent);
+  color: var(--ed-accent-ink);
+}
+
+/* Type roles: display, section, item, meta. */
+html[data-ui="editorial"] :is(h1, h2, h3),
+html[data-ui="editorial"] .studio-brand,
+html[data-ui="editorial"] .dialog-head h2,
+html[data-ui="editorial"] .fg-head h2,
+html[data-ui="editorial"] .bg-head h2,
+html[data-ui="editorial"] .ptTitle h3 {
+  font-family: var(--ed-font);
+  font-weight: var(--ed-weight-strong);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+html[data-ui="editorial"] .studio-brand {
+  font-size: var(--ed-t-display);
+  line-height: var(--ed-leading-display);
+  letter-spacing: var(--ed-tracking-display);
+}
+
+html[data-ui="editorial"] .dialog-head h2,
+html[data-ui="editorial"] dialog h2,
+html[data-ui="editorial"] .fg-head h2,
+html[data-ui="editorial"] .bg-head h2,
+html[data-ui="editorial"] .ptTitle h3 {
+  font-size: var(--ed-t-dialog);
+  line-height: var(--ed-leading-dialog);
+  letter-spacing: var(--ed-tracking-dialog);
+}
+
+html[data-ui="editorial"] .panel-head .title > :is(h1, h2),
+html[data-ui="editorial"] .panel .title > :is(h1, h2),
+html[data-ui="editorial"] .ptGroup h4,
+html[data-ui="editorial"] .ptLabel {
+  font-size: var(--ed-t-section);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+html[data-ui="editorial"] .layer-name,
+html[data-ui="editorial"] .preset-name,
+html[data-ui="editorial"] .prop-body strong,
+html[data-ui="editorial"] .sub-head strong {
+  font-size: var(--ed-t-item);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1.35;
+}
+
+html[data-ui="editorial"] .layer-desc,
+html[data-ui="editorial"] .source-name,
+html[data-ui="editorial"] .count,
+html[data-ui="editorial"] .foot-meta,
+html[data-ui="editorial"] footer,
+html[data-ui="editorial"] footer #status,
+html[data-ui="editorial"] footer .foot-meta,
+html[data-ui="editorial"] .mapping-badge,
+html[data-ui="editorial"] .ptMeta,
+html[data-ui="editorial"] .ptGroup small,
+html[data-ui="editorial"] .fg-head small,
+html[data-ui="editorial"] .bg-head small,
+html[data-ui="editorial"] dialog p,
+html[data-ui="editorial"] dialog small,
+html[data-ui="editorial"] .size-tip,
+html[data-ui="editorial"] .anim-help {
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  line-height: 1.5;
+}
+
+html[data-ui="editorial"] footer {
+  padding: 8px var(--ed-gutter);
+  border-top: 1px solid var(--ed-line);
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] footer #status,
+html[data-ui="editorial"] footer .foot-meta,
+html[data-ui="editorial"] .count,
+html[data-ui="editorial"] .studio .panel .title .count {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  line-height: 1.2;
+}
+
+html[data-ui="editorial"] .studio .panel .title .count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: 0;
+  color: var(--ed-muted);
+}
+
+/* Header: a quiet masthead, not a floating glass dock. */
+html[data-ui="editorial"] header.topbar.studio-header,
+html[data-ui="editorial"] header.ptHeader.studio-header {
+  min-height: 76px;
+  padding: 14px var(--ed-gutter);
+  background: var(--ed-paper);
+  border: 0;
+  border-bottom: 1px solid var(--ed-line);
+  box-shadow: none;
+  gap: var(--ed-space-section);
+}
+
+html[data-ui="editorial"] .studio-brand {
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .studio-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--ed-ink);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .studio-mark::before,
+html[data-ui="editorial"] .studio-mark::after,
+html[data-ui="editorial"] .studio-brand::after {
+  display: none;
+}
+
+html[data-ui="editorial"] .studio-nav {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  gap: 2px;
+}
+
+html[data-ui="editorial"] .studio-nav .studio-link {
+  height: 34px;
+  padding: 0 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .studio-nav .studio-link:hover {
+  background: transparent;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .studio-nav [aria-current="page"].studio-link {
+  background: transparent;
+  color: var(--ed-ink);
+  box-shadow: inset 0 -1px 0 var(--ed-ink);
+}
+
+html[data-ui="editorial"] .studio-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+html[data-ui="editorial"] .actions {
+  gap: 8px;
+}
+
+html[data-ui="editorial"] .actions .btn,
+html[data-ui="editorial"] .actions .btn.primary {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .actions .btn:hover:not(:disabled) {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .actions .btn.primary {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] .actions .btn.primary:hover:not(:disabled) {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  opacity: 0.88;
+}
+
+html[data-ui="editorial"] .action-orb {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  transform: none;
+}
+
+html[data-ui="editorial"] .actions .action-label {
+  display: inline;
+  color: inherit;
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] #themeToggle {
+  width: 34px;
+  min-width: 34px;
+  padding: 0;
+}
+
+html[data-ui="editorial"] #themeToggle svg,
+html[data-ui="editorial"] .theme-switch svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Workspaces: a ruled line under a plain toolbar. */
+html[data-ui="editorial"] .workspaces {
+  min-height: 46px;
+  padding: 6px var(--ed-gutter);
+  background: var(--ed-paper);
+  border: 0;
+  border-bottom: 1px solid var(--ed-line);
+  box-shadow: none;
+  gap: 14px;
+}
+
+html[data-ui="editorial"] .board-tabs {
+  max-width: 55%;
+  gap: 14px;
+}
+
+html[data-ui="editorial"] .board-tab .tab-name {
+  padding: 7px 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .board-tab.active .tab-name,
+html[data-ui="editorial"] .workspaces .board-tab.active .tab-name {
+  padding: 7px 0;
+  background: transparent;
+  border-radius: 0;
+  color: var(--ed-ink);
+  box-shadow: inset 0 -1px 0 var(--ed-ink);
+}
+
+html[data-ui="editorial"] .board-tab.active .tab-name::before {
+  display: none;
+}
+
+html[data-ui="editorial"] .board-tab .icon {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 0;
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .new-board,
+html[data-ui="editorial"] .project-actions .text-btn,
+html[data-ui="editorial"] .workspaces .theme-switch {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .new-board:hover,
+html[data-ui="editorial"] .project-actions .text-btn:hover,
+html[data-ui="editorial"] .workspaces .theme-switch:hover {
+  background: var(--ed-soft);
+  border-color: var(--ed-line);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .ui-style-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+html[data-ui="editorial"] .ui-style-select {
+  height: 30px;
+  padding: 0 24px 0 8px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .help-mark {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ed-line);
+  border-radius: 0;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1;
+}
+
+/* Main grid: wider gutters, hairlines, no floating cards. */
+html[data-ui="editorial"] .studio {
+  max-width: 1800px;
+  padding: var(--ed-space-section) var(--ed-gutter);
+  gap: var(--ed-space-section);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 380px);
+}
+
+html[data-ui="editorial"] .left,
+html[data-ui="editorial"] .right {
+  gap: var(--ed-space-section);
+}
+
+html[data-ui="editorial"] .studio .panel,
+html[data-ui="editorial"] #ptStudio .panel {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .studio .panel > .panel-head {
+  min-height: 0;
+  padding: 16px var(--ed-space-panel);
+  background: transparent;
+  border-bottom: 1px solid var(--ed-line);
+  gap: 12px;
+}
+
+html[data-ui="editorial"] .panel .title {
+  gap: 8px;
+}
+
+html[data-ui="editorial"] .panel .title > .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .preview {
+  padding: 0;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .preview .panel-head {
+  min-height: 0;
+  padding: 18px var(--ed-space-panel) 12px;
+  border-bottom: 0;
+}
+
+html[data-ui="editorial"] .preview .title h1 {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-display);
+  font-weight: var(--ed-weight-strong);
+  line-height: var(--ed-leading-display);
+  letter-spacing: var(--ed-tracking-display);
+  text-wrap: balance;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .live {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .live b,
+html[data-ui="editorial"] .status-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--ed-radius-round);
+  background: var(--ed-accent);
+}
+
+html[data-ui="editorial"] .preview .canvas-actions {
+  gap: 4px;
+}
+
+html[data-ui="editorial"] .preview .canvas-actions .text-btn,
+html[data-ui="editorial"] .preview .canvas-actions .icon,
+html[data-ui="editorial"] .preview .canvas-actions .canvas-menu-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .preview .canvas-actions .text-btn:hover,
+html[data-ui="editorial"] .preview .canvas-actions .icon:hover,
+html[data-ui="editorial"] .preview .canvas-actions .canvas-menu-btn:hover {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .pixel-tools {
+  min-height: 0;
+  padding: 8px var(--ed-space-panel);
+  gap: 6px;
+  background: var(--ed-panel);
+  border: 0;
+  border-bottom: 1px solid var(--ed-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .pixel-tools .tool {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+  font-size: var(--ed-t-meta);
+}
+
+html[data-ui="editorial"] .pixel-tools .tool:hover:not(:disabled) {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .pixel-tools .tool[aria-pressed="true"],
+html[data-ui="editorial"] .pixel-tools .tool[aria-pressed="true"]:hover {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] .ink-picker {
+  border-radius: 0;
+}
+
+html[data-ui="editorial"] .brush-size,
+html[data-ui="editorial"] .jitter-pill {
+  height: 30px;
+  padding: 0 7px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-size: var(--ed-t-meta);
+}
+
+html[data-ui="editorial"] .brush-size select,
+html[data-ui="editorial"] .jitter-val select {
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .preview .canvas-stage {
+  height: clamp(300px, 46vh, 600px);
+  padding: 24px;
+  background: var(--ed-stage);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .preview .canvas-stage #picture {
+  border-radius: 0;
+}
+
+html[data-ui="editorial"] .preview .canvas-stage .empty-canvas {
+  background: var(--ed-panel);
+  border: 1px dashed var(--ed-line-strong);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .preview .canvas-stage .empty-canvas strong {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-dialog);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1.2;
+}
+
+html[data-ui="editorial"] .preview .canvas-stage .empty-canvas span {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .drop-overlay {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .art-status {
+  min-height: 36px;
+  padding: 6px var(--ed-space-panel);
+  background: var(--ed-panel);
+  border-top: 1px solid var(--ed-line);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .art-status #canvasDocument {
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .art-status #pixelCoords,
+html[data-ui="editorial"] .art-status #dimensions {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .canvas-menu-zoom {
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+}
+
+html[data-ui="editorial"] .canvas-menu-zoom button,
+html[data-ui="editorial"] .menu-zoom-value {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .sprite-tools,
+html[data-ui="editorial"] .workflow-tools,
+html[data-ui="editorial"] .frame-strip {
+  padding: 8px var(--ed-space-panel);
+  background: var(--ed-panel);
+  border-top: 1px solid var(--ed-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .frame-thumb {
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  background: var(--ed-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .frame-thumb.is-active {
+  border-color: var(--ed-ink);
+  box-shadow: inset 0 0 0 1px var(--ed-ink);
+}
+
+html[data-ui="editorial"] .frame-thumb .frame-no {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .frame-label,
+html[data-ui="editorial"] .frame-arrow {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+/* Presets: 1px rules, quiet selection, no colour chips. */
+html[data-ui="editorial"] .presets {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .presets .panel-head {
+  padding: 14px var(--ed-space-panel) 10px;
+  border-bottom: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] .presets .title h2,
+html[data-ui="editorial"] .layer-panel .title h2,
+html[data-ui="editorial"] .properties .title h2 {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-section);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .presets .count,
+html[data-ui="editorial"] .layer-panel .count,
+html[data-ui="editorial"] .properties .count {
+  border: 1px solid var(--ed-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .presets .families {
+  padding: 10px var(--ed-space-panel) 8px;
+  gap: 14px;
+  border-bottom: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] .family {
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .family[aria-pressed="true"] {
+  padding: 5px 0;
+  background: transparent;
+  border-bottom-color: var(--ed-ink);
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .family[aria-pressed="true"]::before {
+  display: none;
+}
+
+html[data-ui="editorial"] .preset-styles {
+  padding: 0 var(--ed-space-panel) 8px;
+  gap: 12px;
+}
+
+html[data-ui="editorial"] .preset-style {
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .preset-style:hover,
+html[data-ui="editorial"] .preset-style[aria-pressed="true"],
+html[data-ui="editorial"] .preset-style.is-favorite[aria-pressed="true"] {
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ed-ink);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .preset-row {
+  gap: 10px;
+  padding: 12px var(--ed-space-panel) var(--ed-space-panel);
+}
+
+html[data-ui="editorial"] .studio .presets .preset .preset-swatch,
+html[data-ui="editorial"] .preset-swatch {
+  height: 76px;
+  border-radius: var(--ed-radius-panel);
+  box-shadow: inset 0 0 0 1px var(--ed-line);
+}
+
+html[data-ui="editorial"] .studio .presets .preset:hover .preset-swatch,
+html[data-ui="editorial"] .preset:hover .preset-swatch {
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--ed-line-strong);
+}
+
+html[data-ui="editorial"] .studio .presets .preset.selected .preset-swatch,
+html[data-ui="editorial"] .preset.selected .preset-swatch {
+  box-shadow: inset 0 0 0 2px var(--ed-ink);
+}
+
+html[data-ui="editorial"] .preset-name {
+  margin-top: 6px;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-item);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .preset.selected .preset-name {
+  color: var(--ed-ink);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .preset.selected .preset-name::before {
+  display: none;
+}
+
+html[data-ui="editorial"] .preset .check {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--ed-ink);
+  box-shadow: none;
+  color: var(--ed-paper);
+}
+
+/* Layers and properties: rows separated by rules, not shadows. */
+html[data-ui="editorial"] .layer-panel,
+html[data-ui="editorial"] .properties {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .layer-panel > .panel-head,
+html[data-ui="editorial"] .properties > .panel-head {
+  padding: 14px var(--ed-space-panel) 10px;
+  border-bottom: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] .layer-list {
+  padding: 4px 10px;
+  gap: 0;
+}
+
+html[data-ui="editorial"] .layer {
+  min-height: 52px;
+  padding: 8px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--ed-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-ui="editorial"] .layer:last-child {
+  border-bottom: 0;
+}
+
+html[data-ui="editorial"] .layer + .layer,
+html[data-ui="editorial"] .layer.selected + .layer,
+html[data-ui="editorial"] .layer + .layer.selected {
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .layer:hover {
+  background: var(--ed-soft);
+}
+
+html[data-ui="editorial"] .layer.selected {
+  background: var(--ed-soft);
+  border-color: var(--ed-line);
+  box-shadow: inset 2px 0 0 var(--ed-accent);
+}
+
+html[data-ui="editorial"] .layer .thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .layer .layer-name {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-item);
+  font-weight: var(--ed-weight-strong);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .layer .layer-desc {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .layer .icon,
+html[data-ui="editorial"] .layer .mask-preview,
+html[data-ui="editorial"] .layer .lock-toggle,
+html[data-ui="editorial"] .layer .eye {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .layer .icon:hover,
+html[data-ui="editorial"] .layer .mask-preview:hover,
+html[data-ui="editorial"] .layer .lock-toggle:hover,
+html[data-ui="editorial"] .layer .eye:hover {
+  background: var(--ed-panel);
+  border-color: var(--ed-line);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .layer .mask-preview[aria-pressed="true"],
+html[data-ui="editorial"] .layer.selected .eye {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] .add-actions .spectrum-add {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .add-actions .spectrum-add:hover {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .add-actions .spectrum-add .spectrum-dot,
+html[data-ui="editorial"] .add-actions .spectrum-add .bg-dot,
+html[data-ui="editorial"] .add-actions .spectrum-add .mask-dot {
+  background: var(--ed-accent);
+}
+
+html[data-ui="editorial"] .add-actions #add {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  margin-left: 2px;
+  background: var(--ed-ink);
+  border: 1px solid var(--ed-ink);
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-paper);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] .add-actions #add:hover {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  opacity: 0.88;
+}
+
+html[data-ui="editorial"] .layer-tools {
+  padding: 8px 14px;
+  border-top: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] .layer-tools .text-btn,
+html[data-ui="editorial"] .layer-tools.merge-tools .text-btn {
+  height: 26px;
+  padding: 0 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .layer-tools .text-btn:hover,
+html[data-ui="editorial"] .layer-tools.merge-tools .text-btn:hover {
+  background: var(--ed-soft);
+  border-color: var(--ed-line);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .layer-tools .icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .prop-body {
+  padding: 16px var(--ed-space-panel) 20px;
+}
+
+html[data-ui="editorial"] .sub-head {
+  min-height: 30px;
+  gap: 8px;
+}
+
+html[data-ui="editorial"] .sub-head strong {
+  font-size: var(--ed-t-item);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .prop-body label,
+html[data-ui="editorial"] .prop-body .stripe-mode,
+html[data-ui="editorial"] .prop-body .stripe-foot,
+html[data-ui="editorial"] .prop-body .map-toggle {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .prop-body .text-btn {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .source-name {
+  margin: 6px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ed-line);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .ramp-label,
+html[data-ui="editorial"] .transform-row,
+html[data-ui="editorial"] .anim-row,
+html[data-ui="editorial"] .stripe-row,
+html[data-ui="editorial"] .stripe-mode,
+html[data-ui="editorial"] .stripe-foot {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .ramp-label {
+  margin-top: 8px;
+}
+
+html[data-ui="editorial"] .gradient-actions,
+html[data-ui="editorial"] .export-actions {
+  gap: 8px;
+}
+
+html[data-ui="editorial"] .mapping-badge,
+html[data-ui="editorial"] .scope-badge {
+  padding: 2px 6px;
+  background: var(--ed-accent-soft);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-accent);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .prop-target {
+  max-width: 160px;
+  padding: 3px 6px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+/* Forms and buttons. */
+html[data-ui="editorial"] .btn {
+  min-height: 34px;
+  padding: 7px 13px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .btn:hover:not(:disabled) {
+  background: var(--ed-soft);
+  border-color: var(--ed-line-strong);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .btn.primary,
+html[data-ui="editorial"] dialog .btn.primary {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] .btn.primary:hover:not(:disabled),
+html[data-ui="editorial"] dialog .btn.primary:hover:not(:disabled) {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+  opacity: 0.88;
+}
+
+html[data-ui="editorial"] .text-btn {
+  padding: 4px 5px;
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .text-btn:hover:not(:disabled) {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] select,
+html[data-ui="editorial"] input[type="text"],
+html[data-ui="editorial"] input[type="number"],
+html[data-ui="editorial"] input[type="search"],
+html[data-ui="editorial"] textarea {
+  min-height: 32px;
+  padding: 6px 8px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-body);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] select:focus,
+html[data-ui="editorial"] input:focus,
+html[data-ui="editorial"] textarea:focus {
+  border-color: var(--ed-ink);
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 1px;
+}
+
+html[data-ui="editorial"] input[type="range"] {
+  accent-color: var(--ed-accent);
+}
+
+html[data-ui="editorial"] .size-preset,
+html[data-ui="editorial"] .size-chip {
+  height: 28px;
+  padding: 0 7px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .size-preset[aria-pressed="true"],
+html[data-ui="editorial"] .size-chip.is-active {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] .size-preset:hover,
+html[data-ui="editorial"] .size-chip:hover {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] .studio .icon,
+html[data-ui="editorial"] .preset .icon,
+html[data-ui="editorial"] .preset-star {
+  border-radius: var(--ed-radius-control);
+}
+
+html[data-ui="editorial"] .preset-star,
+html[data-ui="editorial"] .star {
+  font-size: var(--ed-t-body);
+}
+
+html[data-ui="editorial"] .studio select,
+html[data-ui="editorial"] .studio .panel select,
+html[data-ui="editorial"] .studio .panel input[type="text"],
+html[data-ui="editorial"] .studio .panel input[type="number"],
+html[data-ui="editorial"] .studio .panel input[type="search"],
+html[data-ui="editorial"] .studio .panel textarea {
+  border-radius: var(--ed-radius-control);
+}
+
+/* Dialogs: document-like sheets, no floating card shadow. */
+html[data-ui="editorial"] dialog:not(#textStudio):not(#ptStudio):not(#flowStudio),
+html[data-ui="editorial"] #flowGallery,
+html[data-ui="editorial"] #ptCropDialog {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line-strong);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] dialog::backdrop {
+  background: var(--ed-overlay);
+}
+
+html[data-ui="editorial"] .dialog-head {
+  min-height: 48px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] .dialog-head h2,
+html[data-ui="editorial"] dialog h2,
+html[data-ui="editorial"] #exportDialog .dialog-head h2,
+html[data-ui="editorial"] #createDialog .dialog-head h2,
+html[data-ui="editorial"] #helpDialog .dialog-head h2,
+html[data-ui="editorial"] #bgDialog .bg-head h2,
+html[data-ui="editorial"] #flowGallery .fg-head h2,
+html[data-ui="editorial"] #flowStudio .fg-head h2,
+html[data-ui="editorial"] #ptCropHeading {
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-dialog);
+  font-weight: var(--ed-weight-strong);
+  line-height: var(--ed-leading-dialog);
+  letter-spacing: var(--ed-tracking-dialog);
+  text-wrap: balance;
+}
+
+html[data-ui="editorial"] .dialog-head .icon,
+html[data-ui="editorial"] #cancelExport {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] .dialog-head .icon:hover,
+html[data-ui="editorial"] #cancelExport:hover {
+  background: var(--ed-soft);
+  border-color: var(--ed-line);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] dialog label,
+html[data-ui="editorial"] #exportDialog label,
+html[data-ui="editorial"] #createDialog label,
+html[data-ui="editorial"] #helpDialog label {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .help-grid {
+  gap: 16px;
+  padding: 0 22px 18px;
+}
+
+html[data-ui="editorial"] .help-card {
+  padding: 16px 18px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+}
+
+html[data-ui="editorial"] .help-card h3 {
+  margin: 8px 0;
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-section);
+  font-weight: var(--ed-weight-strong);
+  line-height: 1.3;
+}
+
+html[data-ui="editorial"] .help-card p,
+html[data-ui="editorial"] .help-card li,
+html[data-ui="editorial"] .help-card dd,
+html[data-ui="editorial"] .help-step,
+html[data-ui="editorial"] .help-foot {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  line-height: 1.55;
+}
+
+html[data-ui="editorial"] .help-foot .btn {
+  width: auto;
+  margin-top: 0;
+}
+
+html[data-ui="editorial"] dialog p,
+html[data-ui="editorial"] dialog small,
+html[data-ui="editorial"] .export-actions + p,
+html[data-ui="editorial"] .size-tip {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  line-height: 1.55;
+}
+
+html[data-ui="editorial"] #createDialog .size-presets-label,
+html[data-ui="editorial"] #createDialog .size-presets-label small {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] #createDialog .size-preset-grid {
+  gap: 4px;
+}
+
+html[data-ui="editorial"] #exportDialog .size-chip {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] .export-actions {
+  margin-top: 16px;
+}
+
+html[data-ui="editorial"] #shareLink {
+  min-height: 88px;
+  background: var(--ed-paper);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  line-height: 1.5;
+}
+
+html[data-ui="editorial"] .import-toast {
+  background: var(--ed-ink);
+  border: 1px solid var(--ed-ink);
+  border-radius: var(--ed-radius-control);
+  box-shadow: none;
+  color: var(--ed-paper);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] .import-toast::before {
+  background: var(--ed-accent);
+}
+
+/* Flow gallery and pixel-studio surfaces. */
+html[data-ui="editorial"] #ptStudio,
+html[data-ui="editorial"] #flowStudio,
+html[data-ui="editorial"] #flowGallery {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] #ptStudio .ptLayout {
+  padding: var(--ed-space-section) var(--ed-gutter);
+  gap: var(--ed-space-section);
+}
+
+html[data-ui="editorial"] #ptStudio .panel {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] #ptStudio .ptTitle {
+  padding: 14px var(--ed-space-panel);
+  border-bottom: 1px solid var(--ed-line);
+  color: var(--ed-ink);
+}
+
+html[data-ui="editorial"] #ptStudio .ptTitle h3 {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-section);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] #ptStudio .ptMeta {
+  padding: 10px var(--ed-space-panel);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"] #ptStudio .ptMeta span,
+html[data-ui="editorial"] #ptStudio .ptGroup small,
+html[data-ui="editorial"] #ptStudio .ptTone label,
+html[data-ui="editorial"] #ptStudio .ptSlider {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] #ptStudio .ptGroup h4 {
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-section);
+  font-weight: var(--ed-weight-strong);
+}
+
+html[data-ui="editorial"] #ptStudio .ptRow {
+  gap: 8px;
+}
+
+html[data-ui="editorial"] #ptStudio .ptChip {
+  height: 26px;
+  min-width: 40px;
+  padding: 0 7px;
+  background: transparent;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-control);
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] #ptStudio .ptChip[aria-pressed="true"] {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"] #ptStage,
+html[data-ui="editorial"] #ptCropArea {
+  background: var(--ed-stage);
+  border: 1px solid var(--ed-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] #flowGallery .fg-head,
+html[data-ui="editorial"] #flowStudio .fg-head,
+html[data-ui="editorial"] .bg-head {
+  padding: 14px var(--ed-space-panel);
+  background: var(--ed-panel);
+  border-bottom: 1px solid var(--ed-line);
+}
+
+html[data-ui="editorial"] #flowGallery .fg-head h2,
+html[data-ui="editorial"] #flowStudio .fg-head h2,
+html[data-ui="editorial"] .bg-head h2 {
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-dialog);
+  font-weight: var(--ed-weight-strong);
+  line-height: var(--ed-leading-dialog);
+  letter-spacing: var(--ed-tracking-dialog);
+}
+
+html[data-ui="editorial"] #flowGallery .fg-head small,
+html[data-ui="editorial"] #flowStudio .fg-head small,
+html[data-ui="editorial"] .bg-head small {
+  color: var(--ed-muted);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-meta);
+  font-weight: var(--ed-weight-body);
+}
+
+html[data-ui="editorial"] #flowGallery .fg-tile {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] #flowGallery .fg-tile[aria-pressed="true"] {
+  border-color: var(--ed-ink);
+  box-shadow: inset 0 0 0 1px var(--ed-ink);
+}
+
+html[data-ui="editorial"] #flowGallery .fg-detail {
+  padding: 16px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius-panel);
+  box-shadow: none;
+}
+
+html[data-ui="editorial"] #flowGallery .fg-detail h3 {
+  color: var(--ed-ink);
+  font-family: var(--ed-font);
+  font-size: var(--ed-t-dialog);
+  font-weight: var(--ed-weight-strong);
+  line-height: var(--ed-leading-dialog);
+  letter-spacing: var(--ed-tracking-dialog);
+}
+
+/* Dark surfaces that the base theme sets with literal values. */
+html[data-ui="editorial"][data-theme="dark"] .canvas-stage,
+html[data-ui="editorial"][data-theme="dark"] #ptStage,
+html[data-ui="editorial"][data-theme="dark"] #ptCropArea {
+  background: var(--ed-stage);
+  border-color: var(--ed-line);
+}
+
+html[data-ui="editorial"][data-theme="dark"] .preview .pixel-tools,
+html[data-ui="editorial"][data-theme="dark"] .preview .sprite-tools,
+html[data-ui="editorial"][data-theme="dark"] .preview .workflow-tools,
+html[data-ui="editorial"][data-theme="dark"] .preview .frame-strip {
+  background: var(--ed-panel);
+  border-color: var(--ed-line);
+}
+
+html[data-ui="editorial"][data-theme="dark"] .layer-tools.merge-tools .text-btn {
+  background: transparent;
+  border-color: var(--ed-line);
+  color: var(--ed-muted);
+}
+
+html[data-ui="editorial"][data-theme="dark"] .add-actions #add,
+html[data-ui="editorial"][data-theme="dark"] header.studio-header .actions .btn.primary {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"][data-theme="dark"] dialog .btn.primary,
+html[data-ui="editorial"][data-theme="dark"] #createDialog .size-preset[aria-pressed="true"] {
+  background: var(--ed-ink);
+  border-color: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+html[data-ui="editorial"][data-theme="dark"] #ptStudio .ptDetectGroup {
+  background: var(--ed-accent-soft);
+}
+
+/* Mobile: keep the editorial rules, but let the drawers use the full width. */
+@media (max-width: 780px) {
+  html[data-ui="editorial"] header.topbar.studio-header,
+  html[data-ui="editorial"] header.ptHeader.studio-header {
+    min-height: 0;
+    padding: 10px var(--ed-gutter);
+    gap: 10px 14px;
+  }
+
+  html[data-ui="editorial"] .studio {
+    gap: var(--ed-space-section-mobile);
+    padding: var(--ed-space-section-mobile) var(--ed-gutter) 20px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-ui="editorial"] .left,
+  html[data-ui="editorial"] .right {
+    gap: var(--ed-space-section-mobile);
+  }
+
+  html[data-ui="editorial"] header.studio-header .actions .btn .action-label,
+  html[data-ui="editorial"] .actions .action-label {
+    display: none;
+  }
+
+  html[data-ui="editorial"] header.studio-header .actions .btn,
+  html[data-ui="editorial"] .actions .btn {
+    width: 34px;
+    padding: 0;
+  }
+
+  html[data-ui="editorial"] .studio-brand {
+    font-size: var(--ed-t-dialog);
+    line-height: var(--ed-leading-dialog);
+    letter-spacing: var(--ed-tracking-dialog);
+  }
+
+  html[data-ui="editorial"] .preview .title h1 {
+    font-size: var(--ed-t-dialog);
+    line-height: var(--ed-leading-dialog);
+    letter-spacing: var(--ed-tracking-dialog);
+  }
+
+  html[data-ui="editorial"] .preview .panel-head {
+    padding: 12px 16px 8px;
+  }
+
+  html[data-ui="editorial"] .pixel-tools {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  html[data-ui="editorial"] .pixel-tools .tool {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+
+  html[data-ui="editorial"] .brush-size,
+  html[data-ui="editorial"] .jitter-pill {
+    height: 28px;
+    padding: 0 6px;
+  }
+
+  html[data-ui="editorial"] .preset-row {
+    gap: 8px;
+    padding: 10px var(--ed-space-panel) 16px;
+  }
+
+  html[data-ui="editorial"] .preset-swatch {
+    height: 62px;
+  }
+
+  html[data-ui="editorial"] .preview .canvas-stage {
+    height: clamp(220px, 58vw, 330px);
+    padding: 14px;
+  }
+
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .layer-panel,
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .properties,
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .presets {
+    background: var(--ed-panel);
+    border: 1px solid var(--ed-line);
+    border-radius: var(--ed-radius-panel) var(--ed-radius-panel) 0 0;
+    box-shadow: none;
+  }
+
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .layer-panel > .panel-head,
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .properties > .panel-head,
+  html[data-ui="editorial"] body.mobile-dock-ready .studio .presets > .panel-head {
+    background: var(--ed-panel);
+  }
+
+  html[data-ui="editorial"] #mobileDock {
+    background: var(--ed-panel);
+    border: 1px solid var(--ed-line);
+    border-radius: var(--ed-radius-panel);
+    box-shadow: none;
+  }
+}
+
+/* Mobile dark focus: keep active navigation flat and tool selects legible. */
+html[data-ui="editorial"][data-theme="dark"] .studio-header .studio-nav [aria-current="page"].studio-link,
+html[data-ui="editorial"][data-theme="light"] .studio-header .studio-nav [aria-current="page"].studio-link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ed-ink);
+  box-shadow: inset 0 -1px 0 var(--ed-ink);
+}
+
+html[data-ui="editorial"] .workspaces .board-tab.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 780px) {
+  html[data-ui="editorial"] .brush-size select,
+  html[data-ui="editorial"] .jitter-pill select {
+    min-width: 18px;
+    padding: 0 1px;
+    background: transparent;
+    color: var(--ed-ink);
+  }
+
+  html[data-ui="editorial"] .brush-size select:focus,
+  html[data-ui="editorial"] .jitter-pill select:focus {
+    background: var(--ed-panel);
+    outline: 1px solid var(--ed-line);
+    outline-offset: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  html[data-ui="editorial"] body:has(dialog[open]) #mobileDock {
+    display: none;
+  }
+}

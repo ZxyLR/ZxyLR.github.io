@@ -1,0 +1,148 @@
+/* ============================================================
+ * Chroma · Editorial (极简编辑风) Design Tokens
+ * Values: this file is the source of truth.
+ * Invariants: DESIGN.md. Scoped to html[data-ui="editorial"].
+ * ============================================================ */
+
+html[data-ui="editorial"] {
+  color-scheme: light;
+
+  /* Paper, ink and one brick-red accent. */
+  --ed-paper: #FAFAF9;
+  --ed-panel: #FFFFFF;
+  --ed-stage: #EBEBEB;
+  --ed-soft: #F1EFEA;
+  --ed-ink: #181817;
+  --ed-muted: #66635E;
+  --ed-faint: #98938B;
+  --ed-line: #E3E1DB;
+  --ed-line-strong: #C9C5BD;
+  --ed-accent: #A63D2E;
+  --ed-accent-ink: #FFFFFF;
+  --ed-accent-soft: #F3E7E3;
+  --ed-overlay: rgb(24 24 23 / 0.38);
+
+  /* One sans stack for chrome; the Text Studio preview keeps its own font. */
+  --ed-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --ed-weight-body: 400;
+  --ed-weight-strong: 500;
+
+  /* Five-step typographic scale, plus role aliases. */
+  --ed-t-meta: 12px;
+  --ed-t-body: 13px;
+  --ed-t-item: 13px;
+  --ed-t-section: 15px;
+  --ed-t-dialog: 20px;
+  --ed-t-display: 28px;
+  --ed-tracking-display: -0.025em;
+  --ed-tracking-dialog: -0.015em;
+  --ed-leading-display: 1.15;
+  --ed-leading-dialog: 1.2;
+  --ed-leading-body: 1.55;
+
+  /* Editorial spacing is generous but still tool-dense on narrow screens. */
+  --ed-space-section: 28px;
+  --ed-space-section-mobile: 24px;
+  --ed-space-panel: 22px;
+  --ed-space-row: 10px;
+  --ed-gutter: clamp(20px, 3.8vw, 44px);
+  --ed-radius-panel: 2px;
+  --ed-radius-control: 2px;
+  --ed-radius-round: 999px;
+
+  /* Bridge the existing Chroma token names into Editorial values. */
+  --cc-paper: var(--ed-paper);
+  --cc-clipping: var(--ed-panel);
+  --cc-ink: var(--ed-ink);
+  --cc-ink-2: var(--ed-muted);
+  --cc-ink-3: var(--ed-faint);
+  --cc-hairline: var(--ed-line);
+  --cc-coral: var(--ed-accent);
+  --cc-cream: var(--ed-soft);
+  --cc-sand: var(--ed-soft);
+  --cc-sand-ink: var(--ed-ink);
+  --cc-object-ground: var(--ed-stage);
+  --cc-on-ink: var(--ed-paper);
+  --cc-sans: var(--ed-font);
+  --cc-serif: var(--ed-font);
+  --cc-mono: var(--ed-font);
+  --cc-text-screen: var(--ed-t-display);
+  --cc-text-panel: var(--ed-t-section);
+  --cc-text-row: var(--ed-t-item);
+  --cc-text-body: var(--ed-t-body);
+  --cc-text-caption: var(--ed-t-meta);
+  --cc-text-chip: var(--ed-t-meta);
+  --cc-text-button: var(--ed-t-body);
+  --cc-leading-screen: var(--ed-leading-display);
+  --cc-leading-body: var(--ed-leading-body);
+  --cc-tracking-display: var(--ed-tracking-display);
+  --cc-radius-slip: 0;
+  --cc-radius-bar: 0;
+  --cc-radius-app-tile: var(--ed-radius-panel);
+  --cc-radius-feature: var(--ed-radius-panel);
+  --cc-radius-panel: var(--ed-radius-panel);
+  --cc-radius-hero: var(--ed-radius-panel);
+  --cc-radius-tile: var(--ed-radius-panel);
+  --cc-radius-sheet: var(--ed-radius-panel);
+  --cc-radius-full: var(--ed-radius-control);
+  --cc-gutter: var(--ed-gutter);
+  --cc-panel-gap: var(--ed-space-section);
+  --cc-block-gap: var(--ed-space-section);
+  --cc-panel-padding: var(--ed-space-panel);
+  --cc-side: var(--ed-gutter);
+  --cc-shadow-paper: none;
+  --cc-shadow-loose: none;
+  --cc-shadow-dock: none;
+  --cc-shadow-chip: none;
+
+  --studio-paper: var(--ed-paper);
+  --studio-white: var(--ed-panel);
+  --studio-artboard: var(--ed-stage);
+  --studio-ink: var(--ed-ink);
+  --studio-muted: var(--ed-muted);
+  --studio-line: var(--ed-line);
+  --studio-accent: var(--ed-accent);
+  --studio-tint: var(--ed-accent-soft);
+  --studio-brand: var(--ed-accent);
+  --studio-font: var(--ed-font);
+  --studio-mono: var(--ed-font);
+  --studio-gap: var(--ed-space-section);
+  --studio-gutter: var(--ed-gutter);
+  --studio-radius: var(--ed-radius-panel);
+
+  --violet: var(--ed-ink);
+  --line: var(--ed-line);
+  --muted: var(--ed-muted);
+  --ink: var(--ed-ink);
+}
+
+html[data-ui="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --ed-paper: #121212;
+  --ed-panel: #191919;
+  --ed-stage: #171717;
+  --ed-soft: #211F1C;
+  --ed-ink: #F2F0EA;
+  --ed-muted: #AAA49B;
+  --ed-faint: #777169;
+  --ed-line: #2D2C29;
+  --ed-line-strong: #47443F;
+  --ed-accent: #E07A5F;
+  --ed-accent-ink: #121212;
+  --ed-accent-soft: #2B211D;
+  --ed-overlay: rgb(0 0 0 / 0.62);
+
+  --cc-shadow-paper: none;
+  --cc-shadow-loose: none;
+  --cc-shadow-dock: none;
+  --cc-shadow-chip: none;
+  --studio-paper: var(--ed-paper);
+  --studio-white: var(--ed-panel);
+  --studio-artboard: var(--ed-stage);
+  --studio-ink: var(--ed-ink);
+  --studio-muted: var(--ed-muted);
+  --studio-line: var(--ed-line);
+  --studio-accent: var(--ed-accent);
+  --studio-tint: var(--ed-accent-soft);
+}

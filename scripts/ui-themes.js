@@ -5,7 +5,8 @@
   const STYLES = [
     { id: 'coral',  label: 'Coral',  name: 'Coral · 默认工作台' },
     { id: 'native', label: 'Native', name: 'Native · 玻璃拟态' },
-    { id: 'btd6',   label: 'BTD6',   name: 'BTD6 · 气球塔防6' }
+    { id: 'btd6',   label: 'BTD6',   name: 'BTD6 · 气球塔防6' },
+    { id: 'editorial', label: 'Editorial', name: 'Editorial · 极简编辑风' }
   ];
 
   const root = document.documentElement;
@@ -19,6 +20,8 @@
       metaTheme.setAttribute('content', dark ? '#0B0B0D' : '#F6F6F4');
     } else if (ui === 'btd6') {
       metaTheme.setAttribute('content', dark ? '#1D1612' : '#C59A63');
+    } else if (ui === 'editorial') {
+      metaTheme.setAttribute('content', dark ? '#121212' : '#FAFAF9');
     } else {
       metaTheme.setAttribute('content', dark ? '#111012' : '#f2f2f4');
     }

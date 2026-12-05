@@ -1,5 +1,6 @@
 /* ============================================================
  * Chroma · Bloons TD 6 (气球塔防6) Unified Design Tokens
+ * Values: this file is the source of truth; invariants: DESIGN.md.
  * Scoped under html[data-ui="btd6"] for multi-UI switching.
  * Canvas preview stage stays strictly neutral grey for color accuracy.
  * ============================================================ */

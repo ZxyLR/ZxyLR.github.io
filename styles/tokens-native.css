@@ -1,6 +1,7 @@
 /* ============================================================
  * Chroma · Native (iOS) Unified Design Tokens
- * Source of truth: DESIGN.md (https://stringers.io/styles/cards/native.md)
+ * Values: this file is the source of truth.
+ * Invariants: DESIGN.md; full Native spec: docs/design/native.md.
  * Scoped under html[data-ui="native"] for multi-UI switching.
  * ============================================================ */
 

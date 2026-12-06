@@ -212,12 +212,15 @@ for(const id of ['newW','newH']){
   nudgeCreateSize(field,step);
  },{passive:false});
 }
+function imageName(asset){
+ return (asset?.name||'导入图片').replace(/[.](png|jpg|jpeg|webp|gif|bmp)$/i,'').trim()||'导入图片';
+}
 function openNewWorkspace(size,asset=null){
  const next=Object.assign(newBoard(Math.max(...boards.map(b=>b.number))+1),size);
  if(asset){
   const base=baseOf(next);
   base.asset=asset;
-  next.name=asset.name.replace(/[.](png|jpg|jpeg|webp|gif|bmp)$/i,'')||'';
+  next.name=imageName(asset);
   addImportLayers(next,base);
   next.status=asset.name+' 已导入新工作台';
  }
@@ -457,19 +460,46 @@ function makeRainbow(workspace){
  Object.assign(layer.original,{angle:0,range:'hue',phase:0,mapped:false});
  return layer;
 }
-function addImportLayers(workspace,imported){
+function addImportLayers(workspace,imported,sourceLayer=null){
  const rainbow=makeRainbow(workspace);
  if(imported.mode==='clip')rainbow.asset=imported.asset;
  workspace.layers.splice(workspace.layers.indexOf(imported)+1,0,rainbow);
 
  const base=baseOf(workspace);
- const source=base?.asset?base:imported;
+ const source=sourceLayer||(base?.asset?base:imported);
  const copy=makeLayer(source.name+' 副本 · 明度','暮光紫霞','luminosity');
  copy.asset=source.asset;copy.offsetX=source.offsetX||0;copy.offsetY=source.offsetY||0;
+ copy.scale=source.scale||1;copy.rotation=source.rotation||0;
  copy.mapped=false;
  copy.original.mapped=false;
  workspace.layers.push(copy);
  workspace.selected=copy.id;
+}
+function fitImageLayer(layer,workspace,asset){
+ const iw=asset.image?.naturalWidth||asset.image?.width||0,ih=asset.image?.naturalHeight||asset.image?.height||0;
+ const cw=workspace.width,ch=workspace.sprite?.frameHeight||workspace.height;
+ const fit=Math.min(1,cw/iw,ch/ih);
+ if(Number.isFinite(fit)&&fit>0&&fit<1)layer.scale=fit;
+}
+function addImageLayer(workspace,asset){
+ const layer=makeLayer(imageName(asset),'暮光紫霞','source-over',100);
+ layer.asset=asset;layer.mapped=layer.original.mapped=false;
+ fitImageLayer(layer,workspace,asset);
+ workspace.layers.push(layer);
+ workspace.selected=layer.id;
+ addImportLayers(workspace,layer,layer);
+ return layer;
+}
+function importImageToWorkspace(workspace,asset){
+ if(workspace.layers.some(layer=>layer?.asset?.image))return {mode:'layer',layer:addImageLayer(workspace,asset)};
+ let base=baseOf(workspace);
+ if(!base){base=makeBase();workspace.layers.unshift(base)}
+ base.asset=asset;base.visible=true;base.mapped=base.original.mapped=false;
+ fitImageLayer(base,workspace,asset);
+ workspace.selected=base.id;
+ if(!workspace.name)workspace.name=imageName(asset);
+ addImportLayers(workspace,base);
+ return {mode:'base',layer:base};
 }
 $('add').onclick=()=>{
  const canvas=createCanvas(board.width,frameHeight());
@@ -1128,7 +1158,7 @@ $('layerImport').onclick=()=>pickImage({...targetFor(),replace:true});
 async function importFile(file,target){
  if(!file)return;
  if(file.size>50*1024*1024){if(board){board.status='图片超过 50 MB 上限，请先压缩后再导入';updateView()}return;}
- const {board:b,layer,createWorkspace,replace}=target,epoch=projectEpoch;
+ const {board:b,layer,createWorkspace,replace,addLayer}=target,epoch=projectEpoch;
  let gifImport=false;
  // A late decode belongs to the initiating layer, even after switching workspaces.
  const slots=layer?imports:baseSlot,key=layer||b||target,token=Symbol();slots.set(key,token);
@@ -1144,6 +1174,16 @@ async function importFile(file,target){
   if(createWorkspace){
    if(slots.get(key)!==token)return;
    openNewWorkspace({width:asset.image.naturalWidth||asset.image.width,height:asset.image.naturalHeight||asset.image.height},asset);
+   return;
+  }
+  if(addLayer){
+   if(slots.get(key)!==token||!boards.includes(b))return;
+   const result=importImageToWorkspace(b,asset);
+   b.comparing=false;
+   b.status=asset.name+(result.mode==='layer'?' 已添加为图层「':' 已导入底图「')+result.layer.name+'」';
+   if(board===b)refresh(false);
+   showImportToast(b.status,3600,result.layer.id);
+   saveLater(b);
    return;
   }
   if(slots.get(key)!==token||!boards.includes(b)||(layer&&!b.layers.includes(layer)))return;
@@ -1164,9 +1204,17 @@ async function importFile(file,target){
 }
 $('file').oncancel=()=>{importTarget=null};
 $('file').onchange=e=>{const target=importTarget||targetFor();importTarget=null;importFile(e.target.files[0],target);e.target.value=''};
+const isFileDrag=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
 const stage=$('stage');let dragDepth=0;
-stage.ondragenter=e=>{e.preventDefault();dragDepth++;stage.classList.add('dragging')};stage.ondragover=e=>e.preventDefault();
-stage.ondragleave=()=>{if(--dragDepth<=0)stage.classList.remove('dragging')};stage.ondrop=e=>{e.preventDefault();dragDepth=0;stage.classList.remove('dragging');importFile(e.dataTransfer.files[0],targetFor())};
+const updateStageDropHint=()=>{const hint=$('stageDropHint');if(hint)hint.textContent=board&&board.layers.some(layer=>layer?.asset?.image)?'松开以添加图片图层':'松开以导入底图'};
+stage.ondragenter=e=>{if(!isFileDrag(e))return;e.preventDefault();dragDepth++;updateStageDropHint();stage.classList.add('dragging')};stage.ondragover=e=>{if(!isFileDrag(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'};
+stage.ondragleave=()=>{if(--dragDepth<=0){dragDepth=0;stage.classList.remove('dragging')}};stage.ondrop=e=>{if(!isFileDrag(e))return;e.preventDefault();dragDepth=0;stage.classList.remove('dragging');const file=e.dataTransfer.files?.[0];if(file)importFile(file,{board,addLayer:true})};
+const workspacesBar=document.querySelector('.workspaces');let workspaceDragDepth=0;
+const clearWorkspaceDrag=()=>{workspaceDragDepth=0;workspacesBar?.classList.remove('dragging-workspace')};
+workspacesBar?.addEventListener('dragenter',e=>{if(!isFileDrag(e))return;e.preventDefault();workspaceDragDepth++;workspacesBar.classList.add('dragging-workspace')});
+workspacesBar?.addEventListener('dragover',e=>{if(!isFileDrag(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+workspacesBar?.addEventListener('dragleave',e=>{if(!isFileDrag(e))return;if(--workspaceDragDepth<=0)clearWorkspaceDrag()});
+workspacesBar?.addEventListener('drop',e=>{if(!isFileDrag(e))return;e.preventDefault();clearWorkspaceDrag();const file=e.dataTransfer.files?.[0];if(file)importFile(file,{board,createWorkspace:true})});
 $('export').onclick=()=>{
  exportBoard=board;
  for(const [id,value] of [['outW',board.width],['outH',board.height]]){
@@ -3849,6 +3897,10 @@ function ensureOriginals(){
 })();
 
 const projectKind='chroma-pixel-project';
+// A project embeds every source image as base64. 64 MB keeps one import from
+// blocking the main thread and exhausting mobile memory while still allowing
+// multi-board projects with several PNG assets.
+const PROJECT_MAX_BYTES=64*1024*1024;
 const photoData=/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+={0,2}$/i;
 let projectEpoch=0;
 function projectImage(asset){
@@ -3970,6 +4022,7 @@ const positiveInt=n=>Number.isSafeInteger(n)&&n>0;
 const validIndex=(n,count)=>Number.isInteger(n)&&n>=0&&n<count;
 const validMode=m=>m==='clip'||Object.hasOwn(modes,m);
 const hexColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+const ORIGINAL_LAYER_KEYS=['preset','mode','opacity','mapped','angle','range','phase','brightness','contrast','saturation'];
 function validateLayers(layers,count){
  requireProject(Array.isArray(layers),'缺少图层列表。');
  const ids=new Set();
@@ -3977,7 +4030,11 @@ function validateLayers(layers,count){
   requireProject(l&&typeof l.id==='string'&&!ids.has(l.id)&&typeof l.name==='string','图层信息有误。');ids.add(l.id);
   requireProject(validMode(l.mode)&&Number.isFinite(l.opacity)&&l.opacity>=0&&l.opacity<=100,'图层混合设置有误。');
   requireProject(l.original&&byName(l.original.preset)&&validMode(l.original.mode)&&Array.isArray(l.colors)&&l.colors.length>=2&&l.colors.every(hexColor),'图层渐变设置有误。');
-  requireProject(Object.keys(l.original).every(key=>['preset','mode','opacity','mapped','angle','range','phase'].includes(key))&&Number.isFinite(l.original.opacity)&&l.original.opacity>=0&&l.original.opacity<=100,'图层初始设置有误。');
+  requireProject(Object.keys(l.original).every(key=>ORIGINAL_LAYER_KEYS.includes(key))&&Number.isFinite(l.original.opacity)&&l.original.opacity>=0&&l.original.opacity<=100,'图层初始设置有误。');
+  for(const key of ['brightness','contrast','saturation']){
+   const value=l.original[key];
+   if(value!=null)requireProject(Number.isFinite(value)&&value>=-100&&value<=100,'图层初始色彩调整有误。');
+  }
   if(l.original.angle!=null)requireProject(Number.isInteger(l.original.angle)&&l.original.angle%45===0&&l.original.angle>=0&&l.original.angle<=315,'图层初始方向有误。');
   requireProject((l.asset===null||validIndex(l.asset,count))&&(l.flowAlpha==null||validIndex(l.flowAlpha,count)),'找不到图层引用的图片。');
   if(l.kind==='beam')requireProject(l.mode==='lighter'&&validBeam(l.effect)&&validBeam(l.effectDefault),'光带参数有误。');
@@ -4016,6 +4073,7 @@ function validateBoard(b,images){
  }
 }
 async function readProject(file){
+ if(Number.isFinite(file?.size)&&file.size>PROJECT_MAX_BYTES)throw Error('项目文件超过 64 MB 上限，请先精简或拆分后再导入。');
  let p;
  try{p=JSON.parse(await file.text())}catch{throw Error('文件无法读取或内容不完整。')}
  requireProject(p?.format===projectKind,'请选择由渐变映射工作台保存的 .chroma 项目文件。');
@@ -4493,7 +4551,7 @@ window.addEventListener('paste', (e) => {
   }
   const openOther = document.querySelector('dialog[open]:not(#ptStudio)');
   if (openOther) return;
-  importFile(file, targetFor());
+  importFile(file, { createWorkspace: true });
 });
 
 /* --- Chroma Enhancement: beforeunload guard, Theme Toggle & PWA SW --- */

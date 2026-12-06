@@ -32,7 +32,7 @@ jobs:
           done
 
       - name: Design gate unit tests
-        run: python3 -m unittest discover -s tests -p 'test_lint_design.py'
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
 
       - name: Design gate
         run: python3 scripts/lint_design.py
@@ -51,7 +51,7 @@ jobs:
 
           INCLUDE_FILES = [
               "index.html", "sw.js", "manifest.webmanifest",
-              "og.png", ".nojekyll"
+              "og.png", ".nojekyll", "THIRD_PARTY_NOTICES.md"
           ]
           INCLUDE_DIRS = ["styles", "scripts", "assets"]
 

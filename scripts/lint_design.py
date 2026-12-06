@@ -12,7 +12,9 @@ import argparse
 import bisect
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable
 
@@ -541,6 +543,137 @@ def check_assets(root: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def parse_hex_color(value: str) -> tuple[int, int, int] | None:
+    value = value.strip()
+    match = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", value)
+    if not match:
+        return None
+    raw = match.group(1)
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    return tuple(int(raw[i : i + 2], 16) for i in (0, 2, 4))
+
+
+def relative_luminance(rgb: tuple[int, int, int]) -> float:
+    channels = []
+    for value in rgb:
+        channel = value / 255
+        channels.append(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def contrast_ratio(foreground: tuple[int, int, int], background: tuple[int, int, int]) -> float:
+    light, dark = sorted((relative_luminance(foreground), relative_luminance(background)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+# Base light-theme pairs that are visible in the crop dialog. The checker is
+# deliberately narrow: it guards the accessibility regressions we have actually
+# hit, instead of pretending to solve arbitrary CSS background composition.
+TEXT_CONTRAST_TARGETS = {
+    "#ptStudio .ptMeta span": "#ffffff",
+    "#ptCropSourceSize": "#ffffff",
+    "#ptCropDialog p": "#ffffff",
+    ".ptCropValues label": "#ffffff",
+    "#ptCropDialog footer #ptCropAll": "#ffffff",
+    ".ptCropSizes .lbl": "#ffffff",
+    "#ptCropGrid": "#f7f4fc",
+}
+FOCUS_TARGETS = (
+    ".jitter-toggle:focus-visible",
+    ".jitter-val select:focus-visible",
+    ".brush-size select:focus-visible",
+)
+
+
+def check_accessibility(root: Path) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    css_path = root / "styles/chroma.css"
+    if not css_path.exists():
+        return ["styles/chroma.css is missing"], warnings
+    rules, _ = parse_css(css_path.read_text(encoding="utf-8"))
+
+    for selector, background in TEXT_CONTRAST_TARGETS.items():
+        candidates = [item for item in rules if item.selector.strip() == selector]
+        rule = next(
+            (item for item in candidates if any(prop == "color" for prop, _ in item.declarations)),
+            None,
+        )
+        if rule is None:
+            errors.append(f"{selector}: text contrast target is missing")
+            continue
+        color = next((value for prop, value in rule.declarations if prop == "color"), None)
+        foreground = parse_hex_color(color) if color else None
+        backdrop = parse_hex_color(background)
+        if foreground is None or backdrop is None:
+            errors.append(f"{selector}: cannot evaluate text contrast ({color or 'no color'})")
+            continue
+        ratio = contrast_ratio(foreground, backdrop)
+        if ratio < 4.5:
+            errors.append(f"{selector}: contrast {ratio:.2f}:1 is below 4.5:1")
+
+    for selector in FOCUS_TARGETS:
+        candidates = [item for item in rules if item.selector.strip() == selector]
+        rule = next(
+            (item for item in candidates if any(prop == "outline" for prop, _ in item.declarations)),
+            None,
+        )
+        outline = next((value for prop, value in (rule.declarations if rule else []) if prop == "outline"), None)
+        if not outline or outline.strip().lower() in {"none", "0"}:
+            errors.append(f"{selector}: focus outline is missing or disabled")
+
+    return errors, warnings
+
+
+class HtmlIndex(HTMLParser):
+    """Collect ids and id references without third-party HTML dependencies."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: list[str] = []
+        self.refs: list[tuple[str, str, int]] = []
+
+    def _record(self, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name.lower(): value for name, value in attrs}
+        element_id = values.get("id")
+        if element_id:
+            self.ids.append(element_id)
+        line = self.getpos()[0]
+        for attr in ("aria-controls", "aria-labelledby", "aria-describedby", "for"):
+            value = values.get(attr)
+            if value:
+                for target in value.split():
+                    self.refs.append((attr, target, line))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._record(attrs)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._record(attrs)
+
+
+def check_html_structure(root: Path) -> tuple[list[str], list[str]]:
+    """Catch duplicate ids and dangling ARIA/label references in index.html."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    index_path = root / "index.html"
+    if not index_path.exists():
+        return ["index.html is missing"], warnings
+    parser = HtmlIndex()
+    parser.feed(index_path.read_text(encoding="utf-8"))
+    duplicates = sorted(
+        element_id for element_id, count in Counter(parser.ids).items() if count > 1
+    )
+    for element_id in duplicates:
+        errors.append(f"index.html: duplicate id {element_id!r}")
+    known = set(parser.ids)
+    for attr, target, line in parser.refs:
+        if target not in known:
+            errors.append(f"index.html:{line}: {attr} references missing id {target!r}")
+    return errors, warnings
+
+
 def check_global(root: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -562,11 +695,20 @@ def check_global(root: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def normalized_text_size(data: bytes) -> int:
+    """Count UTF-8 bytes after normalizing CRLF/lone-CR to LF.
+
+    Git stores LF in the repository, but Windows checkouts commonly materialize
+    CRLF. The contract is about document content, not checkout line endings.
+    """
+    return len(data.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+
+
 def check_design_size(root: Path) -> tuple[list[str], list[str]]:
     path = root / "DESIGN.md"
     if not path.exists():
         return ["DESIGN.md is missing"], []
-    size = len(path.read_bytes())
+    size = normalized_text_size(path.read_bytes())
     if size > 1536:
         return [f"DESIGN.md is {size} bytes; contract limit is 1536 bytes"], []
     return [], []
@@ -575,7 +717,7 @@ def check_design_size(root: Path) -> tuple[list[str], list[str]]:
 def run(root: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
-    for check in (check_design_size, check_global, check_assets):
+    for check in (check_design_size, check_html_structure, check_global, check_assets, check_accessibility):
         e, w = check(root)
         errors.extend(e)
         warnings.extend(w)

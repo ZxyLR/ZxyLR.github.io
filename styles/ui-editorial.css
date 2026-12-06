@@ -1669,8 +1669,8 @@ html[data-ui="editorial"] .workspaces .board-tab.active {
   html[data-ui="editorial"] .brush-size select:focus,
   html[data-ui="editorial"] .jitter-pill select:focus {
     background: var(--ed-panel);
-    outline: 1px solid var(--ed-line);
-    outline-offset: 0;
+    outline: 2px solid var(--ed-ink);
+    outline-offset: 1px;
   }
 }
 

@@ -1,0 +1,7 @@
+*.md text eol=lf
+*.py text eol=lf
+# The legacy browser scripts and styles are stored with CRLF. Treat the CR as
+# part of the line ending so git diff --check does not report every touched line.
+*.js whitespace=cr-at-eol
+*.css whitespace=cr-at-eol
+*.html whitespace=cr-at-eol

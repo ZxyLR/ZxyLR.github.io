@@ -1,5 +1,6 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -66,6 +67,27 @@ class ParserTests(unittest.TestCase):
 
         _, errors = lint.parse_css("html[data-ui=\"editorial\"] { color: red;")
         self.assertTrue(errors)
+
+
+class DesignSizeTests(unittest.TestCase):
+    def test_crlf_checkout_counts_normalized_bytes(self):
+        # 1,530 content bytes + 6 newlines = 1,536 normalized bytes.
+        # CRLF materializes to 1,542 bytes, which used to fail on Windows.
+        lf = b"x" * 1530 + b"\n" * 6
+        crlf = lf.replace(b"\n", b"\r\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "DESIGN.md").write_bytes(crlf)
+            errors, warnings = lint.check_design_size(root)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_oversize_contract_is_still_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "DESIGN.md").write_bytes(b"x" * 1537)
+            errors, _ = lint.check_design_size(root)
+        self.assertTrue(any("1536" in error for error in errors))
 
 
 class EditorialTests(unittest.TestCase):
@@ -149,6 +171,32 @@ html[data-ui="native"] .panel {
         self.assertTrue(any("12–16px" in e for e in errors))
         self.assertTrue(any("white text" in e for e in errors))
         self.assertTrue(any("serif" in e for e in errors))
+
+
+class HtmlStructureTests(unittest.TestCase):
+    def test_current_index_has_unique_ids_and_resolvable_references(self):
+        errors, warnings = lint.check_html_structure(ROOT)
+        self.assertEqual(errors, [], warnings)
+
+    def test_duplicate_id_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text(
+                '<html><body><div id="stage"></div><span id="stage"></span></body></html>',
+                encoding="utf-8",
+            )
+            errors, _ = lint.check_html_structure(root)
+        self.assertTrue(any("duplicate id 'stage'" in error for error in errors))
+
+    def test_dangling_aria_reference_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text(
+                '<html><body><button aria-controls="missing">Go</button></body></html>',
+                encoding="utf-8",
+            )
+            errors, _ = lint.check_html_structure(root)
+        self.assertTrue(any("aria-controls" in error and "missing" in error for error in errors))
 
 
 if __name__ == "__main__":

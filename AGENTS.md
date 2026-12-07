@@ -8,6 +8,8 @@ Chroma 是部署到 GitHub Pages 的纯前端工具。默认用独立分支复�
 3. 设计规则看 [DESIGN.md](DESIGN.md)。修改交互或样式时，同时检查错误提示、焦点和窄屏；自动检查不能代替视觉验收。
 4. 真实画布、序列回写、图片蒙版和导出有数据变更风险。使用可丢弃的输入复测，不拿真实项目做破坏性测试。
 
+Chroma 的离线缓存只能读取、更新和清理自己的数据，不拦截邻站路径。改 Service Worker 时跑[离线隔离用例](docs/engineering/offline-cache-isolation.md)。
+
 ## 提交前
 - `python3 -m unittest discover -s tests -p 'test_*.py'`（需要 Node.js 22 或以上以运行 JS 行为测试）
 - `python3 scripts/lint_design.py`

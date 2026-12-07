@@ -1,5 +1,8 @@
 /* Chroma Offline Service Worker */
 const CACHE_NAME = 'chroma-cache-v27';
+const CACHE_PREFIX = 'chroma-cache-';
+const APP_ROOT = new URL('./', self.location.href);
+const ASSET_PATH = /^(?:assets|scripts|styles)\//;
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,7 +38,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -44,30 +47,39 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== APP_ROOT.origin || !url.pathname.startsWith(APP_ROOT.pathname)) return;
+  const path = url.pathname.slice(APP_ROOT.pathname.length);
+  const home = path === '' || path === 'index.html';
 
-  // Network-First for HTML navigation so updates land quickly
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+  // This worker may have root scope on GitHub Pages, but it only serves Chroma.
+  if (!home && (req.mode === 'navigate' ||
+      !(ASSET_PATH.test(path) || path === 'manifest.webmanifest' || path === 'og.png'))) return;
+
+  if (home) {
+    // Network-first for Chroma HTML; offline fallback never reads another app's cache.
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          if (res.type === 'basic') caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          return (await cache.match(req)) || cache.match(new URL('index.html', APP_ROOT).href);
+        })
     );
     return;
   }
 
-  // Cache-First with background update for static & lazy-loaded assets
+  // Cache-first with background update for Chroma's static and lazy assets.
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(req);
       const networkFetch = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          if (res.type === 'basic') caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
+        if (res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
         return res;
       }).catch(() => cached);
       return cached || networkFetch;

@@ -3714,21 +3714,29 @@ $('ptLaunch').onclick=async()=>{
 const projectGallery={};
 (() => {
  const gallery=$('flowGallery'),editor=$('flowStudio'),mount=$('flowMount');
- let originals=[];
-let originalsPromise=null;
-function loadGallery(url){
- return fetch(url).then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()}).then(data=>Array.isArray(data)?data:[]);
-}
-function ensureOriginals(){
- if(!originalsPromise){
-  const presets=loadGallery('./assets/flow-originals.json?v=15');
-  const images=loadGallery('./assets/flow-image-originals.json?v=15').catch(()=>[]);
-  originalsPromise=Promise.all([presets,images])
-   .then(([base,extra])=>{originals=[...extra,...base];return originals})
-   .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
+ let originals=[],opening=false;
+ // Cache each successful catalog for the session; a failed source remains retryable.
+ const catalogs=[
+  {label:'ColorFlow',url:'./assets/flow-originals.json?v=15',pending:null},
+  {label:'图片渐变',url:'./assets/flow-image-originals.json?v=15',pending:null},
+ ];
+ function loadCatalog(catalog){
+  if(!catalog.pending){
+   catalog.pending=fetch(catalog.url).then(async res=>{
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const data=await res.json();
+    if(!Array.isArray(data))throw Error('图库格式有误');
+    return data;
+   }).catch(err=>{catalog.pending=null;throw err});
+  }
+  return catalog.pending;
  }
- return originalsPromise;
-}
+ async function ensureOriginals(){
+  const results=await Promise.allSettled(catalogs.map(loadCatalog));
+  const [base,extra]=results.map(result=>result.status==='fulfilled'?result.value:[]);
+  originals=[...extra,...base];
+  return results.flatMap((result,i)=>result.status==='rejected'?[catalogs[i].label]:[]);
+ }
  const rainbow={id:'rainbow',name:'经典彩虹',thumb:null};
  const mine=new Map();
  projectGallery.read=async()=>{await openLibrary();return mine};
@@ -3805,10 +3813,21 @@ function ensureOriginals(){
   target.value=nearby&&nearby.kind!=='stripe'&&!nearby.locked?nearby.id:'add';
  }
  $('addRainbow').onclick=async()=>{
-  owner=board;$('flowGroup').value='all';$('flowSearch').value='';msg('');
-  await ensureOriginals();
-  maskOptions();drawList(originals[0]);gallery.showModal();await openLibrary();
-  if(gallery.open){const id=active()?.flowId;drawList(id?(mine.get(id)||originals.find(i=>i.id===id)||selected):selected)}
+  if(opening||gallery.open)return;
+  opening=true;
+  const openingBoard=board;
+  try{
+   const missing=await ensureOriginals();
+   if(board!==openingBoard)return;
+   owner=openingBoard;$('flowGroup').value='all';$('flowSearch').value='';
+   msg(missing.length?missing.join('、')+'加载失败。关闭并重新打开图库可重试。':'');
+   maskOptions();drawList(originals[0]);gallery.showModal();
+  }finally{opening=false}
+  const openedTicket=ticket;
+  await openLibrary();
+  if(gallery.open&&owner===openingBoard&&ticket===openedTicket){
+   const id=active()?.flowId;drawList(id?(mine.get(id)||originals.find(i=>i.id===id)||selected):selected);
+  }
  };
  $('flowClose').onclick=()=>gallery.close();
  $('flowSearch').oninput=()=>{drawList();msg('')};$('flowGroup').onchange=()=>{maskOptions();drawList();msg('')};

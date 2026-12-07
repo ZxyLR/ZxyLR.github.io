@@ -1,0 +1,71 @@
+{
+  "native": {
+    "stepX": 1,
+    "stepY": 1,
+    "cols": 32,
+    "rows": 24,
+    "confidence": "high",
+    "consensus": "native:1px",
+    "detected": true,
+    "scale": 1
+  },
+  "pixel-8x": {
+    "stepX": 8,
+    "stepY": 8,
+    "cols": 96,
+    "rows": 80,
+    "confidence": "high",
+    "consensus": "fast:ac+rl(S)",
+    "detected": true,
+    "scores": {
+      "ac": 3.557,
+      "rl": 0.999,
+      "contrast": 5507.63
+    },
+    "scale": 1
+  },
+  "jitter-10x": {
+    "stepX": 1,
+    "stepY": 1,
+    "cols": 1200,
+    "rows": 900,
+    "confidence": "none",
+    "consensus": "no-lattice",
+    "detected": false,
+    "scores": {
+      "ac": 4.73,
+      "rl": 0.999,
+      "contrast": 1.52
+    },
+    "scale": 1
+  },
+  "transparent-6x": {
+    "stepX": 6,
+    "stepY": 6,
+    "cols": 150,
+    "rows": 120,
+    "confidence": "high",
+    "consensus": "fast:ac+rl(S)",
+    "detected": true,
+    "scores": {
+      "ac": 4.26,
+      "rl": 0.999,
+      "contrast": 5423.89
+    },
+    "scale": 1
+  },
+  "noise": {
+    "stepX": 1,
+    "stepY": 1,
+    "cols": 960,
+    "rows": 720,
+    "confidence": "none",
+    "consensus": "no-lattice",
+    "detected": false,
+    "scores": {
+      "ac": 0.036,
+      "rl": 0.047
+    },
+    "scale": 1
+  }
+}

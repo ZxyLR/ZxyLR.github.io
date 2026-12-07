@@ -628,15 +628,17 @@
   function tilePeak(runs, s0) {
     if (runs.length < 350) return null;
     const hist = runHistogram(runs, 0.05);
+    // Evaluate occupied bins in the original order so floating-point ties and
+    // the chosen grid remain unchanged.
+    const occupied = [];
+    for (let j = 0; j < hist.hist.length; j++) if (hist.hist[j]) occupied.push(j);
     let bestI = -1, bestV = 0.12;
     const count = Math.floor((1.13 * s0 - 0.87 * s0) / 0.005);
     for (let i = 0; i <= count; i++) {
       const s = 0.87 * s0 + i * 0.005;
       if (s > 1.13 * s0) break;
       let sum = 0;
-      for (let j = 0; j < hist.centers.length; j++) {
-        if (hist.hist[j]) sum += hist.hist[j] * Math.cos(2 * Math.PI * hist.centers[j] / s);
-      }
+      for (const j of occupied) sum += hist.hist[j] * Math.cos(2 * Math.PI * hist.centers[j] / s);
       sum /= hist.total || 1;
       if (sum > bestV) { bestV = sum; bestI = i; }
     }

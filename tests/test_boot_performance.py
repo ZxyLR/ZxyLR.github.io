@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 APP = (ROOT / "scripts/app.js").read_text(encoding="utf-8")
 THEMES = (ROOT / "scripts/ui-themes.js").read_text(encoding="utf-8")
+SW = (ROOT / "sw.js").read_text(encoding="utf-8")
 
 
 class BootPerformanceTests(unittest.TestCase):
@@ -37,6 +38,19 @@ class BootPerformanceTests(unittest.TestCase):
         self.assertIn("ensureGridDetect", APP)
         self.assertIn("requestIdleCallback", APP)
         self.assertIn('rel="preload" href="./scripts/app.js', INDEX)
+
+    def test_service_worker_does_not_prefetch_optional_assets(self):
+        core = SW.split("const CORE_ASSETS = [", 1)[1].split("];", 1)[0]
+        for optional in (
+            "styles/chroma.css",
+            "styles/tokens-native.css",
+            "styles/ui-editorial.css",
+            "scripts/grid-detect.js",
+            "scripts/gpu-remap.js",
+            "assets/demo.webp",
+        ):
+            self.assertNotIn(optional, core)
+        self.assertIn("requestIdleCallback(registerWorker", APP)
 
 
 if __name__ == "__main__":

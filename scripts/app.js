@@ -4683,8 +4683,12 @@ window.addEventListener('paste', (e) => {
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    const registerWorker = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const scheduleWorker = () => {
+      if ('requestIdleCallback' in window) requestIdleCallback(registerWorker, {timeout: 4000});
+      else setTimeout(registerWorker, 2000);
+    };
+    if (document.readyState === 'complete') scheduleWorker();
+    else window.addEventListener('load', scheduleWorker, {once: true});
   }
 })();

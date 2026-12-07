@@ -99,7 +99,7 @@ test('a subpath preview still loads its own offline home', async () => {
   const f = setup({prefix:'/preview/'});
   await f.lifecycle('install');
   assert.equal(await f.fetch('/preview/?view=default','navigate'),'https://example.test/preview/index.html');
-  assert.equal(await f.fetch('/preview/assets/demo.webp'),'https://example.test/preview/assets/demo.webp');
+  assert.equal(await f.fetch('/preview/scripts/sub-studios.js?v=27'),'https://example.test/preview/scripts/sub-studios.js?v=27');
   assert.equal(await f.fetch('/preview/other/index.html','navigate'),undefined);
 });
 

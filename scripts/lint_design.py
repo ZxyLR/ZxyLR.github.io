@@ -513,9 +513,19 @@ def check_assets(root: Path) -> tuple[list[str], list[str]]:
     else:
         errors.append("sw.js: CORE_ASSETS array not found")
 
-    # Every CSS/JS loaded by the main page must be available to the offline shell.
+    # Every CSS/JS loaded by the main page must be available to the offline shell,
+    # except assets that are inlined in production or cached on first use.
+    runtime_cached = {
+        "styles/chroma.css",  # inlined into index.html by the Pages build
+        "styles/tokens-native.css",
+        "styles/ui-native.css",
+        "styles/tokens-btd6.css",
+        "styles/ui-btd6.css",
+        "styles/tokens-editorial.css",
+        "styles/ui-editorial.css",
+    }
     for asset in sorted(local_refs):
-        if asset.endswith((".css", ".js")) and asset not in core_assets:
+        if asset.endswith((".css", ".js")) and asset not in core_assets and asset not in runtime_cached:
             errors.append(f"sw.js CORE_ASSETS missing main-page asset: {asset}")
 
     editorial_files = (root / "styles/tokens-editorial.css", root / "styles/ui-editorial.css")
@@ -529,8 +539,7 @@ def check_assets(root: Path) -> tuple[list[str], list[str]]:
     for required in ("styles/tokens-editorial.css", "styles/ui-editorial.css"):
         if required not in css_links and required not in editorial_refs:
             errors.append(f"index.html: missing editorial CSS link {required}")
-        if required not in core_assets:
-            errors.append(f"sw.js: missing editorial CSS in CORE_ASSETS: {required}")
+        # Theme sheets are injected on demand and cached when first requested.
 
     if not themes.exists():
         errors.append("scripts/ui-themes.js is missing")

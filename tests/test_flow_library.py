@@ -37,6 +37,22 @@ class ImageGradientLibraryTests(unittest.TestCase):
             width, height = struct.unpack(">II", header[16:24])
             self.assertEqual((width, height), (512, 512))
 
+    def test_gallery_index_is_lightweight_and_scenes_are_lazy(self):
+        index = json.loads(
+            (ROOT / "assets" / "flow-originals.json").read_text(encoding="utf-8")
+        )
+        scenes = json.loads(
+            (ROOT / "assets" / "flow-scenes.json").read_text(encoding="utf-8")
+        )
+        self.assertGreater(len(index), 0)
+        self.assertTrue(all("scene" not in item for item in index))
+        self.assertEqual({item["id"] for item in index}, set(scenes))
+        self.assertTrue(all(isinstance(scene, dict) and "grid" in scene for scene in scenes.values()))
+        self.assertLess((ROOT / "assets" / "flow-originals.json").stat().st_size, 200_000)
+        js = (ROOT / "scripts" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("flow-scenes.json", js)
+        self.assertIn("ensureOriginalScenes", js)
+
     def test_library_ui_exposes_image_gradient_group(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         js = (ROOT / "scripts" / "app.js").read_text(encoding="utf-8")

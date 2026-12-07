@@ -3714,7 +3714,7 @@ $('ptLaunch').onclick=async()=>{
 const projectGallery={};
 (() => {
  const gallery=$('flowGallery'),editor=$('flowStudio'),mount=$('flowMount');
- let originals=[],opening=false;
+let originals=[],opening=false,scenePromise=null;
  // Cache each successful catalog for the session; a failed source remains retryable.
  const catalogs=[
   {label:'ColorFlow',url:'./assets/flow-originals.json?v=15',pending:null},
@@ -3736,6 +3736,19 @@ const projectGallery={};
   const [base,extra]=results.map(result=>result.status==='fulfilled'?result.value:[]);
   originals=[...extra,...base];
   return results.flatMap((result,i)=>result.status==='rejected'?[catalogs[i].label]:[]);
+ }
+ function ensureOriginalScenes(){
+  if(!scenePromise){
+   scenePromise=fetch('./assets/flow-scenes.json?v=15')
+    .then(r=>{if(!r.ok)throw Error('渐变场景加载失败 ('+r.status+')');return r.json()})
+    .then(data=>{
+     if(!data||typeof data!=='object'||Array.isArray(data))throw Error('渐变场景格式有误');
+     for(const item of originals)if(!item.scene&&data[item.id])item.scene=data[item.id];
+     return data;
+    })
+    .catch(err=>{scenePromise=null;throw err});
+  }
+  return scenePromise;
  }
  const rainbow={id:'rainbow',name:'经典彩虹',thumb:null};
  const mine=new Map();
@@ -3817,17 +3830,21 @@ const projectGallery={};
   opening=true;
   const openingBoard=board;
   try{
+   owner=openingBoard;$('flowGroup').value='all';$('flowSearch').value='';msg('');
+   $('flowCount').textContent='正在载入渐变…';$('flowApply').disabled=true;$('flowEdit').hidden=true;
+   const grid=$('flowGrid');grid.replaceChildren();grid.classList.add('fg-empty-message');grid.textContent='正在载入渐变…';
+   document.querySelector('.fg-detail').hidden=true;
+   gallery.showModal();
    const missing=await ensureOriginals();
-   if(board!==openingBoard)return;
-   owner=openingBoard;$('flowGroup').value='all';$('flowSearch').value='';
+   if(board!==openingBoard||!gallery.open){if(gallery.open)gallery.close();return}
    msg(missing.length?missing.join('、')+'加载失败。关闭并重新打开图库可重试。':'');
-   maskOptions();drawList(originals[0]);gallery.showModal();
+   $('flowApply').disabled=false;maskOptions();drawList(originals[0]);
+   const openedTicket=ticket;
+   await openLibrary();
+   if(gallery.open&&owner===openingBoard&&ticket===openedTicket){
+    const id=active()?.flowId;drawList(id?(mine.get(id)||originals.find(i=>i.id===id)||selected):selected);
+   }
   }finally{opening=false}
-  const openedTicket=ticket;
-  await openLibrary();
-  if(gallery.open&&owner===openingBoard&&ticket===openedTicket){
-   const id=active()?.flowId;drawList(id?(mine.get(id)||originals.find(i=>i.id===id)||selected):selected);
-  }
  };
  $('flowClose').onclick=()=>gallery.close();
  $('flowSearch').oninput=()=>{drawList();msg('')};$('flowGroup').onchange=()=>{maskOptions();drawList();msg('')};
@@ -3880,8 +3897,17 @@ const projectGallery={};
   return flowPackageCache;
  }
  $('flowEdit').onclick=async()=>{
-  editItem=selected;request=null;busy(true);editStatus('正在打开网格画布…');$('flowName').value=editItem.name;
-  editor.showModal();frame=document.createElement('iframe');frame.title='ColorFlow 网格渐变编辑器';
+  editItem=selected;request=null;busy(true);editStatus('正在载入渐变场景…');$('flowName').value=editItem.name;
+  editor.showModal();
+  if(!originals.some(item=>item.scene)){
+   try{await ensureOriginalScenes()}catch(err){
+    if(!editItem.scene){editStatus('渐变场景加载失败：'+err.message);busy(false);return}
+   }
+   if(!editor.open){busy(false);return}
+  }
+  if(!editItem.scene){editStatus('未找到该渐变的网格场景。');busy(false);return}
+  editStatus('正在打开网格画布…');
+  frame=document.createElement('iframe');frame.title='ColorFlow 网格渐变编辑器';
   frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals');
   try{frame.srcdoc=await decodeFlowPackage()}catch(err){editStatus('编辑器解压失败：'+err.message);busy(false);return}
   if(!editor.open){busy(false);return}
@@ -3897,7 +3923,7 @@ const projectGallery={};
  window.addEventListener('message',async e=>{
   const m=e.data;
   if(!frame||e.source!==frame.contentWindow||m?.channel!=='chroma-flow'||!editor.open)return;
-  if(m.type==='boot'){post('init',{catalog:originals,scene:editItem.scene});return}
+  if(m.type==='boot'){post('init',{catalog:originals.filter(item=>item.scene),scene:editItem.scene});return}
   if(m.type==='ready'){busy(false);editStatus('拖动网格点调整形状，选择控制点可改色。');return}
   if(m.type==='gallery'){editor.close();return}
   if(m.type==='error'){request=null;busy(!frame||$('flowSave').disabled&&/WebGL/i.test(m.message));editStatus('编辑器：'+m.message);return}

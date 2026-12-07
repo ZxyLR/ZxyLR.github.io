@@ -3716,11 +3716,15 @@ const projectGallery={};
  const gallery=$('flowGallery'),editor=$('flowStudio'),mount=$('flowMount');
  let originals=[];
 let originalsPromise=null;
+function loadGallery(url){
+ return fetch(url).then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()}).then(data=>Array.isArray(data)?data:[]);
+}
 function ensureOriginals(){
  if(!originalsPromise){
-  originalsPromise=fetch('./assets/flow-originals.json?v=15')
-   .then(r=>{if(!r.ok)throw Error('图库资源加载失败 ('+r.status+')');return r.json()})
-   .then(data=>{originals=Array.isArray(data)?data:[];return originals})
+  const presets=loadGallery('./assets/flow-originals.json?v=15');
+  const images=loadGallery('./assets/flow-image-originals.json?v=15').catch(()=>[]);
+  originalsPromise=Promise.all([presets,images])
+   .then(([base,extra])=>{originals=[...extra,...base];return originals})
    .catch(err=>{originalsPromise=null;msg('图库加载失败：'+err.message);return []});
  }
  return originalsPromise;
@@ -3765,15 +3769,15 @@ function ensureOriginals(){
  }
  function choose(item){
   selected=item;background($('flowHero'),item);$('flowSelected').textContent=item.name;
-  $('flowOrigin').textContent=item===rainbow?'Chroma · 可调整方向和 RGB 色域':mine.has(item.id)?'我的渐变 · 可再次编辑网格':'ColorFlow · ls.graphics';
+  $('flowOrigin').textContent=item===rainbow?'Chroma · 可调整方向和 RGB 色域':item.image?'Chroma · 512 × 512 图片渐变蒙版':mine.has(item.id)?'我的渐变 · 可再次编辑网格':'ColorFlow · ls.graphics';
   if(item.params)$('flowOrigin').textContent=isBeam(item.params)?'单根白色光带 · 添加混合':'斜纹蒙版';
-  $('flowEdit').hidden=item===rainbow||!!item.params;
+  $('flowEdit').hidden=item===rainbow||!!item.params||!!item.image;
   $('flowApply').textContent=item.params?'应用效果':'应用为剪辑蒙版';
   for(const el of $('flowGrid').children)el.setAttribute('aria-pressed',String(el.dataset.key===item.id));
  }
  function drawList(prefer=selected){
   const group=$('flowGroup').value,search=$('flowSearch').value.trim().toLowerCase();
-  const personal=[...mine.values()].reverse(),all=group==='effects'?effectChoices():group==='mine'?personal:group==='original'?originals:[rainbow,...personal,...originals];
+  const personal=[...mine.values()].reverse(),imageItems=originals.filter(item=>item.image),presets=originals.filter(item=>!item.image),all=group==='effects'?effectChoices():group==='mine'?personal:group==='image'?imageItems:group==='original'?presets:[rainbow,...imageItems,...personal,...presets];
   const items=all.filter(item=>item.name.toLowerCase().includes(search));
   const grid=$('flowGrid');grid.replaceChildren();grid.classList.remove('fg-empty-message');
   for(const item of items){
@@ -3781,7 +3785,7 @@ function ensureOriginals(){
    btn.type='button';btn.className='fg-tile';btn.dataset.key=item.id;label.textContent=item.name;background(pic,item);
    btn.append(pic,label);btn.onclick=()=>{choose(item);msg('');if(item.params)applyItem(item)};grid.append(btn);
   }
-  $('flowCount').textContent='ColorFlow '+originals.length+' 款 · 我的渐变 '+mine.size+' 款';
+  $('flowCount').textContent='ColorFlow '+presets.length+' 款 · 图片渐变 '+imageItems.length+' 款 · 我的渐变 '+mine.size+' 款';
   document.querySelector('.fg-detail').hidden=!items.length;
   if(items.length)choose(items.find(i=>i.id===prefer?.id)||items[0]);
   else{grid.classList.add('fg-empty-message');grid.textContent=group==='mine'&&!personal.length?'编辑预设后，点击「保存到图库」。':'没有匹配的渐变。'}

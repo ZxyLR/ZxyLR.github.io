@@ -3363,11 +3363,30 @@ function scheduleStrokePreview(){
    catch(err){gridJobs.delete(id);try{runInline()}catch(e){reject(e)}}
   });
  }
- function detectGrid(){
+ let gridDetectPromise=null;
+ function ensureGridDetect(){
+  if(window.ChromaGridDetect)return Promise.resolve(window.ChromaGridDetect);
+  if(!gridDetectPromise){
+   gridDetectPromise=ensureScript('./scripts/grid-detect.js?v=15').then(()=>{
+    if(!window.ChromaGridDetect)throw Error('检测组件未加载');
+    return window.ChromaGridDetect;
+   }).catch(err=>{gridDetectPromise=null;throw err});
+  }
+  return gridDetectPromise;
+ }
+ async function detectGrid(){
   if(!state.source||loading||!studio.open||detectBusy)return;
   const image=state.source,token=++detectToken;
-  if(!window.ChromaGridDetect){detectError='检测组件未加载。';updateDetectUI();return}
-  detectBusy=true;detectError='';updateDetectUI();note('正在识别像素格子…');
+  detectBusy=true;detectError='';updateDetectUI();
+  if(!window.ChromaGridDetect){
+   note('正在载入检测组件…');
+   try{await ensureGridDetect()}catch(err){
+    if(token!==detectToken||!studio.open)return;
+    detectBusy=false;detectError='检测组件加载失败';updateDetectUI();note('自动检测不可用：'+err.message);return;
+   }
+   if(token!==detectToken||!studio.open)return;
+  }
+  note('正在识别像素格子…');
   let data,dw,dh;
   try{
    [dw,dh]=fit(image.width,image.height,1600);
@@ -3500,6 +3519,7 @@ function scheduleStrokePreview(){
  }catch{}
 }
 $('ptLaunch').onclick=async()=>{
+  if(!window.ChromaGridDetect)ensureGridDetect().catch(err=>console.error(err));
   if(typeof gifCodec==='undefined'){try{await ensureScript('./scripts/gif-codec.js?v=15')}catch(e){console.error(e)}}
   ptRestoreCustomPalette();
   const fresh=!drafts.has(board);
@@ -4570,6 +4590,17 @@ $('stripeForm').onsubmit=e=>{
  try{localStorage.setItem('chroma.stripe-presets',JSON.stringify([...localStripes.values()]))}catch{}
  $('stripeDialog').close();board.status='已保存效果预设「'+name+'」';refresh();
 };
+
+/* Warm the optional GPU remap module after first paint/load, never at boot. */
+(() => {
+ const warm=()=>{if(!window.ChromaGPU)ensureScript('./scripts/gpu-remap.js?v=15').catch(()=>{})};
+ const schedule=()=>{
+  if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:3000});
+  else setTimeout(warm,1200);
+ };
+ if(document.readyState==='complete')setTimeout(schedule,800);
+ else window.addEventListener('load',()=>setTimeout(schedule,800),{once:true});
+})();
 
 start().then(openSharedLink).catch(e=>{const b=board;if(b){b.status='启动失败：'+e.message;updateView()}else console.error(e)});
 

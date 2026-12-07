@@ -492,6 +492,14 @@ def check_assets(root: Path) -> tuple[list[str], list[str]]:
         ):
             errors.append("index.html: tokens-editorial.css must load before ui-editorial.css")
 
+    theme_text = ""
+    themes = root / "scripts/ui-themes.js"
+    if themes.exists():
+        theme_text = themes.read_text(encoding="utf-8")
+    # Non-active skins are injected on demand; accept either static links or
+    # the runtime map used by ui-themes.js/index.html.
+    editorial_refs = index_text + "\n" + theme_text
+
     sw_text = sw_path.read_text(encoding="utf-8") if sw_path.exists() else ""
     core_block = re.search(r"const\s+CORE_ASSETS\s*=\s*\[(.*?)\];", sw_text, re.S)
     core_assets: list[str] = []
@@ -519,16 +527,14 @@ def check_assets(root: Path) -> tuple[list[str], list[str]]:
         return errors, warnings
 
     for required in ("styles/tokens-editorial.css", "styles/ui-editorial.css"):
-        if required not in css_links:
+        if required not in css_links and required not in editorial_refs:
             errors.append(f"index.html: missing editorial CSS link {required}")
         if required not in core_assets:
             errors.append(f"sw.js: missing editorial CSS in CORE_ASSETS: {required}")
 
-    themes = root / "scripts/ui-themes.js"
     if not themes.exists():
         errors.append("scripts/ui-themes.js is missing")
     else:
-        theme_text = themes.read_text(encoding="utf-8")
         if not re.search(r"""id\s*:\s*["']editorial["']""", theme_text):
             errors.append("ui-themes.js: editorial is not registered")
         if theme_text.count("editorial") < 2:

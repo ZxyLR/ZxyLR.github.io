@@ -89,6 +89,33 @@ jobs:
               t.write_text(txt, encoding="utf-8")
           PYEOF
 
+      - name: Inline base CSS into the app shell
+        run: |
+          python3 - << 'PYEOF'
+          import re
+          from pathlib import Path
+
+          site = Path("_site")
+          index = site / "index.html"
+          css = site / "styles" / "chroma.css"
+          if not index.exists() or not css.exists():
+              raise SystemExit("inline CSS input missing")
+          html = index.read_text(encoding="utf-8")
+          link = re.search(
+              r'<link\b[^>]*href="[^"]*chroma\.css[^"]*"[^>]*>',
+              html,
+              re.IGNORECASE,
+          )
+          if not link:
+              raise SystemExit("base CSS link not found")
+          css_text = css.read_text(encoding="utf-8")
+          if "</style" in css_text.lower():
+              raise SystemExit("base CSS contains a closing style tag")
+          html = html[: link.start()] + "<style>" + css_text + "</style>" + html[link.end() :]
+          index.write_text(html, encoding="utf-8")
+          print(f"Inlined base CSS: {len(css_text)} bytes")
+          PYEOF
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

@@ -11,6 +11,26 @@
 
   const root = document.documentElement;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const THEME_FILES = {
+    native: ['./styles/tokens-native.css?v=27', './styles/ui-native.css?v=27'],
+    btd6: ['./styles/tokens-btd6.css?v=27', './styles/ui-btd6.css?v=27'],
+    editorial: ['./styles/tokens-editorial.css?v=27', './styles/ui-editorial.css?v=27']
+  };
+
+  // Coral lives in chroma.css. Other skins inject their override sheets only
+  // when selected, so unused themes never compete with first paint.
+  function ensureThemeCSS(id) {
+    const files = THEME_FILES[id] || [];
+    const loaded = new Set([...document.querySelectorAll('link[data-chroma-theme]')].map(link => link.getAttribute('href')));
+    for (const href of files) {
+      if (loaded.has(href)) continue;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.dataset.chromaTheme = 'true';
+      document.head.appendChild(link);
+    }
+  }
 
   function syncThemeColor() {
     if (!metaTheme) return;
@@ -30,6 +50,7 @@
   function applyUI(id, persist = true) {
     const valid = STYLES.some(s => s.id === id) ? id : 'coral';
     root.setAttribute('data-ui', valid);
+    ensureThemeCSS(valid);
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, valid); } catch {}
     }

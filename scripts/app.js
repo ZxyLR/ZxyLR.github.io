@@ -3734,7 +3734,7 @@ $('ptLaunch').onclick=async()=>{
 const projectGallery={};
 (() => {
  const gallery=$('flowGallery'),editor=$('flowStudio'),mount=$('flowMount');
-let originals=[],opening=false,scenePromise=null;
+let originals=[],opening=false,applying=false,scenePromise=null;
  // Cache each successful catalog for the session; a failed source remains retryable.
  const catalogs=[
   {label:'ColorFlow',url:'./assets/flow-originals.json?v=15',pending:null},
@@ -3815,6 +3815,7 @@ let originals=[],opening=false,scenePromise=null;
   $('flowEdit').hidden=item===rainbow||!!item.params||!!item.image;
   $('flowApply').textContent=item.params?'应用效果':'应用为剪辑蒙版';
   for(const el of $('flowGrid').children)el.setAttribute('aria-pressed',String(el.dataset.key===item.id));
+  if(gallery.open)maskOptions(item);
  }
  function drawList(prefer=selected){
   const group=$('flowGroup').value,search=$('flowSearch').value.trim().toLowerCase();
@@ -3831,7 +3832,7 @@ let originals=[],opening=false,scenePromise=null;
   if(items.length)choose(items.find(i=>i.id===prefer?.id)||items[0]);
   else{grid.classList.add('fg-empty-message');grid.textContent=group==='mine'&&!personal.length?'编辑预设后，点击「保存到图库」。':'没有匹配的渐变。'}
  }
- function maskOptions(){
+ function maskOptions(item=selected){
   const target=$('flowTarget');target.replaceChildren();
   const a=active(),layers=owner.layers,idx=layers.indexOf(a);
   const effects=$('flowGroup').value==='effects';
@@ -3843,7 +3844,9 @@ let originals=[],opening=false,scenePromise=null;
   const nearby=a?.mode==='clip'?a:layers[idx+1]?.mode==='clip'?layers[idx+1]:a?.mode==='luminosity'?layers.slice(0,idx).reverse().find(l=>l.mode==='clip'):null;
   target.add(new Option('新增剪辑蒙版','add'));
   for(const l of layers)if(l.mode==='clip'&&l.kind!=='stripe'&&!l.locked)target.add(new Option('替换「'+l.name+'」',l.id));
-  target.value=nearby&&nearby.kind!=='stripe'&&!nearby.locked?nearby.id:'add';
+  // Image gradients are additive by default; replacing an existing mask
+  // stays available in the select, but never happens by accident.
+  target.value=item?.image?'add':(nearby&&nearby.kind!=='stripe'&&!nearby.locked?nearby.id:'add');
  }
  $('addRainbow').onclick=async()=>{
   if(opening||gallery.open)return;
@@ -3870,17 +3873,36 @@ let originals=[],opening=false,scenePromise=null;
  $('flowSearch').oninput=()=>{drawList();msg('')};$('flowGroup').onchange=()=>{maskOptions();drawList();msg('')};
  gallery.addEventListener('close',()=>{ticket++;owner=null});
  function readImage(url){
-  return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('无法读取渐变图像'));img.src=url});
+  return new Promise((resolve,reject)=>{
+   const img=new Image();let settled=false;
+   const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){img.src='';reject(error)}else resolve(img)};
+   const timer=setTimeout(()=>finish(Error('渐变图像加载超时')),12000);
+   img.onload=()=>finish(null);img.onerror=()=>finish(Error('无法读取渐变图像'));img.src=url;
+  });
  }
  async function applyItem(item){
+  if(applying)return;
+  applying=true;
+  const button=$('flowApply'),buttonLabel=button?button.textContent:'';
+  if(button){button.disabled=true;button.textContent='正在应用…'}
+  try{return await applyItemNow(item)}
+  finally{applying=false;if(button){button.disabled=false;button.textContent=buttonLabel}}
+ }
+ async function applyItemNow(item){
   const b=owner,run=++ticket,target=$('flowTarget').value,layer=b?.layers.find(l=>l.id===target);
   if(!b||b!==board||!gallery.open)return;
   if(item.params){if(!b.layers.some(l=>l.mode!=='clip')){msg('请先添加要应用蒙版的图像图层。');return}applyStripe(item,target!=='add');gallery.close();return}
+  if(item!==rainbow&&!referenceOf(b)){msg('请先导入图片，再应用渐变蒙版。');return}
   if(target!=='add'&&(!layer||layer.locked))throw Error('目标蒙版已更改，请重新选择。');
   const insertAt=b.layers.indexOf(active())+1;
-  let asset=null;
+  let asset=null,usedThumb=false;
   if(item!==rainbow){
-   const img=await readImage(item.png||item.thumb);
+   let img;
+   try{img=await readImage(item.png||item.thumb)}
+   catch(err){
+    if(!item.png||!item.thumb)throw err;
+    img=await readImage(item.thumb);usedThumb=true;
+   }
    if(run!==ticket||b!==board||!gallery.open)return;
    const w=layer?.fieldW||b.width,h=layer?.fieldH||frameHeight(),c=createCanvas(w,h),ctx=c.getContext('2d');
    ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
@@ -3902,7 +3924,7 @@ let originals=[],opening=false,scenePromise=null;
   }
   dest.mapped=false;dest.original={...dest.original,mapped:false};dest.visible=true;
   b.selected=dest.id;b.comparing=false;
-  b.status='已'+(layer?'替换':'添加')+'「'+dest.name+'」';gallery.close();refresh();
+  b.status='已'+(layer?'替换':'添加')+'「'+dest.name+'」'+(usedThumb?' · 使用内嵌缩略图':'');gallery.close();refresh();
  }
  $('flowApply').onclick=async()=>{try{await applyItem(selected)}catch(e){msg(e.message)}};
  function busy(value){$('flowSave').disabled=$('flowSend').disabled=value}

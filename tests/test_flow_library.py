@@ -61,6 +61,14 @@ class ImageGradientLibraryTests(unittest.TestCase):
         self.assertIn("group==='image'", js)
         self.assertIn("!!item.image", js)
 
+    def test_image_gradient_apply_is_additive_and_has_a_thumbnail_fallback(self):
+        js = (ROOT / "scripts" / "app.js").read_text(encoding="utf-8")
+        sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("item?.image?'add'", js)
+        self.assertIn("正在应用…", js)
+        self.assertIn("使用内嵌缩略图", js)
+        self.assertIn("flow-image-originals.json?v=15", sw)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,5 @@
 /* Chroma Offline Service Worker */
-const CACHE_NAME = 'chroma-cache-v27';
+const CACHE_NAME = 'chroma-cache-v28';
 const CACHE_PREFIX = 'chroma-cache-';
 const APP_ROOT = new URL('./', self.location.href);
 const ASSET_PATH = /^(?:assets|scripts|styles)\//;
@@ -8,9 +8,9 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './assets/flow-image-originals.json?v=15',
-  './scripts/ui-themes.js?v=27',
-  './scripts/app.js?v=27',
-  './scripts/sub-studios.js?v=27',
+  './scripts/ui-themes.js?v=28',
+  './scripts/app.js?v=28',
+  './scripts/sub-studios.js?v=28',
   './assets/icon-192.png',
   './assets/icon-512.png'
 ];

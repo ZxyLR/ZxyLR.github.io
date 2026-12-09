@@ -48,6 +48,7 @@ function setup({prefix = '/', online = false} = {}) {
     },
   });
   return {
+    setOnline(value) { online = value; },
     open, fetched, current: () => [...storage.keys()].find(key => /^chroma-cache-/.test(key)),
     names: () => [...storage.keys()].sort(), claimed: () => claimed,
     lifecycle(name) {
@@ -89,17 +90,17 @@ test('offline Chroma home and core JS load from its own cache only', async () =>
   const f = setup();
   const other = await f.open('another-app');
   await other.put('/index.html','foreign index');
-  await other.put('/scripts/app.js?v=27','foreign script');
+  await other.put('/scripts/app.js?v=28','foreign script');
   await f.lifecycle('install');
   assert.equal(await f.fetch('/index.html','navigate'),'https://example.test/index.html');
-  assert.equal(await f.fetch('/scripts/app.js?v=27'),'https://example.test/scripts/app.js?v=27');
+  assert.equal(await f.fetch('/scripts/app.js?v=28'),'https://example.test/scripts/app.js?v=28');
 });
 
 test('a subpath preview still loads its own offline home', async () => {
   const f = setup({prefix:'/preview/'});
   await f.lifecycle('install');
   assert.equal(await f.fetch('/preview/?view=default','navigate'),'https://example.test/preview/index.html');
-  assert.equal(await f.fetch('/preview/scripts/sub-studios.js?v=27'),'https://example.test/preview/scripts/sub-studios.js?v=27');
+  assert.equal(await f.fetch('/preview/scripts/sub-studios.js?v=28'),'https://example.test/preview/scripts/sub-studios.js?v=28');
   assert.equal(await f.fetch('/preview/other/index.html','navigate'),undefined);
 });
 
@@ -111,4 +112,19 @@ test('online Chroma navigation stays network-first and skips other origins and P
   assert.equal(f.fetch('https://elsewhere.test/styles/app.css'),undefined);
   assert.equal(f.fetch('/','navigate','POST'),undefined);
   assert.deepEqual(f.fetched,['https://example.test/']);
+});
+
+
+test('photo conversion assets are fetched on demand and cached for return visits', async () => {
+  const f = setup({ online:true });
+  await f.lifecycle('install');
+  for (const name of ['pixel-convert.js','pixel-presets.js']) {
+    const url = '/scripts/'+name+'?v=28';
+    const first = await f.fetch(url);
+    assert.equal(first?.ok,true);
+    f.setOnline(false);
+    assert.equal(await f.fetch(url),'fresh');
+    f.setOnline(true);
+    assert.equal(await f.fetch('/sibling'+url),undefined);
+  }
 });

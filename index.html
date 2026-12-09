@@ -30,15 +30,15 @@
   document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
 })();
 </script>
-<link rel="preload" href="./scripts/app.js?v=27" as="script" fetchpriority="high">
-<link rel="stylesheet" href="./styles/chroma.css?v=27">
+<link rel="preload" href="./scripts/app.js?v=28" as="script" fetchpriority="high">
+<link rel="stylesheet" href="./styles/chroma.css?v=28">
 <script>
 /* Add the selected skin's override sheets after the base Coral styles. */
 (() => {
   const themeFiles = {
-    native: ['./styles/tokens-native.css?v=27', './styles/ui-native.css?v=27'],
-    btd6: ['./styles/tokens-btd6.css?v=27', './styles/ui-btd6.css?v=27'],
-    editorial: ['./styles/tokens-editorial.css?v=27', './styles/ui-editorial.css?v=27']
+    native: ['./styles/tokens-native.css?v=28', './styles/ui-native.css?v=28'],
+    btd6: ['./styles/tokens-btd6.css?v=28', './styles/ui-btd6.css?v=28'],
+    editorial: ['./styles/tokens-editorial.css?v=28', './styles/ui-editorial.css?v=28']
   };
   const files = themeFiles[document.documentElement.getAttribute('data-ui')] || [];
   for (const href of files) {
@@ -125,10 +125,19 @@
    <p id="ptStatus" role="status"></p>
   </section>
   <section class="ptTools panel" aria-label="转换设置">
-   <div class="ptTitle"><h3>转换设置</h3></div>
+   <div class="ptTitle"><h3>转换设置</h3><button class="btn" id="ptPresetsOpen" type="button" aria-haspopup="dialog" aria-controls="ptPresetsDialog">对比风格</button></div>
    <div class="ptGroup"><h4>图像来源</h4><div class="ptRow"><button class="btn" id="ptPick" type="button">选择图片</button><button class="btn" id="ptCurrent" type="button">读取当前画布</button></div>
     <input id="ptFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,.bmp" hidden>
     <small>也可拖入图片，最大 30 MB。GIF 将打开精灵序列编辑器。</small></div>
+   <div class="ptGroup ptPhotoGroup">
+    <label class="ptLabel" for="ptPhotoSize">输出像素网格</label>
+    <select id="ptPhotoSize" aria-describedby="ptPhotoHint"><option value="0">原图网格 · 按像素块大小</option><option value="16">16 × 16 · 正方形</option><option value="32">32 × 32 · 正方形</option><option value="64">64 × 64 · 正方形</option></select>
+    <small id="ptPhotoHint">正方形保留原图比例，空白处留透明。以下轮廓设置仅用于正方形。</small>
+    <div class="ptEffects" role="group" aria-label="正方形轮廓设置">
+     <label class="ptEffectCheck" for="ptCrisp"><input type="checkbox" id="ptCrisp" disabled>硬边透明</label>
+     <label class="ptEffectCheck" for="ptOutline"><input type="checkbox" id="ptOutline" disabled>一像素描边</label>
+    </div>
+   </div>
    <div class="ptGroup ptDetectGroup"><div class="ptLabel"><span>像素格子</span><output id="ptDetectState">手动</output></div>
     <div class="ptRow"><button class="btn" id="ptDetect" type="button">自动检测格子</button><button class="btn" id="ptDetectClear" hidden type="button">改回手动</button></div>
     <small id="ptDetectHint" aria-live="polite">根据边界与周期估计原图的真实像素网格。</small></div>
@@ -148,6 +157,15 @@
   </section>
 
  </div>
+</dialog>
+<dialog id="ptPresetsDialog" aria-labelledby="ptPresetsTitle" aria-describedby="ptPresetsHelp">
+ <header class="ptPresetHeader">
+  <h2 id="ptPresetsTitle">像素风格对照</h2>
+  <button class="btn" id="ptPresetsClose" type="button" autofocus>关闭</button>
+  <p id="ptPresetsHelp">并排比较同一张图的效果。选择一种风格即可应用，之后仍可微调。</p>
+ </header>
+ <p id="ptPresetsStatus" role="status" aria-atomic="true"></p>
+ <div id="ptPresetsGrid" role="group" aria-label="选择并应用风格"></div>
 </dialog>
 <dialog id="ptSvgDialog" aria-labelledby="ptSvgTitle"><h2 id="ptSvgTitle">导出大型 SVG</h2><p id="ptSvgInfo"></p><div class="ptRow"><button class="btn primary" id="ptReduced" type="button">导出精简 SVG</button><button class="btn" id="ptFullPng" type="button">导出 PNG</button><button class="btn" id="ptCancelSvg" type="button">取消</button></div></dialog>
 
@@ -206,8 +224,8 @@
 <dialog id="projectDialog" aria-labelledby="projectTitle" aria-describedby="projectNotice"><div class="dialog-head"><h2 id="projectTitle">导入项目</h2></div><p id="projectFileName"></p><p id="projectNotice" role="status"></p><div class="project-dialog-actions"><button type="button" id="cancelProject" class="btn" autofocus>取消</button><button type="button" id="confirmProject" class="btn primary" disabled>打开项目</button></div></dialog><dialog id="shareDialog" aria-labelledby="shareTitle"><div class="dialog-head"><h2 id="shareTitle">分享工作台</h2></div><p class="share-hint">链接包含当前全部工作台、图层和图片；对方打开后即可恢复。</p><textarea id="shareLink" readonly spellcheck="false" aria-label="分享链接"></textarea><p id="shareNote" role="status"></p><div class="project-dialog-actions"><button type="button" id="shareCopy" class="btn">复制链接</button><button type="button" id="shareClose" class="btn primary" autofocus>完成</button></div></dialog>
 <dialog id="workflowDialog" aria-labelledby="workflowTitle" aria-describedby="workflowNotice"><form id="workflowForm"><div class="dialog-head"><h2 id="workflowTitle"></h2></div><p id="workflowNotice" role="status"></p><div id="workflowChoices"></div><div class="stripe-foot"><button type="button" class="btn" id="workflowCancel" autofocus>取消</button><button type="submit" class="btn primary" id="workflowConfirm"></button></div></form></dialog><dialog id="stripeDialog" aria-labelledby="stripeDialogTitle"><form id="stripeForm"><div class="dialog-head"><h2 id="stripeDialogTitle">保存效果预设</h2></div><label for="stripeName">预设名称</label><input id="stripeName" required maxlength="80"><div class="stripe-foot"><button class="btn" type="button" id="stripeCancel">取消</button><button class="btn primary" type="submit">保存预设</button></div></form></dialog><dialog id="createDialog"><form id="createForm"><div class="dialog-head"><h2>新建工作台</h2><button type="button" id="cancelCreate" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div class="size-pair"><label for="newW">宽度<span><input id="newW" type="number" min="16" max="4096" step="16" value="32" required> px</span></label><label for="newH">高度<span><input id="newH" type="number" min="16" max="4096" step="16" value="32" required> px</span></label></div><div class="size-presets" role="group" aria-label="常用画布尺寸"><div class="size-presets-label"><span>常用尺寸</span><small>滚轮快速调节</small></div><div class="size-preset-grid"><button type="button" class="size-preset" data-size="16" aria-pressed="false" title="设为 16 × 16">16×16</button><button type="button" class="size-preset is-active" data-size="32" aria-pressed="true" title="设为 32 × 32">32×32</button><button type="button" class="size-preset" data-size="64" aria-pressed="false" title="设为 64 × 64">64×64</button><button type="button" class="size-preset" data-size="128" aria-pressed="false" title="设为 128 × 128">128×128</button><button type="button" class="size-preset" data-size="256" aria-pressed="false" title="设为 256 × 256">256×256</button><button type="button" class="size-preset" data-size="512" aria-pressed="false" title="设为 512 × 512">512×512</button></div></div><p class="size-tip">每边 16–4096 px，步长 16；滚轮快速调节，Shift 加速。</p><button type="submit" class="btn primary">创建工作台</button></form></dialog>
 <dialog id="exportDialog"><form id="exportForm"><div class="dialog-head"><h2>导出图片</h2><button class="icon" id="cancelExport" type="button" aria-label="关闭"><i data-i="x"></i></button></div><label for="format">文件格式</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select><div class="size-pair"><label for="outW">宽度<span><input id="outW" type="number" min="16" max="4096" step="1" value="32" required> px</span></label><label for="outH">高度<span><input id="outH" type="number" min="16" max="4096" step="1" value="32" required> px</span></label></div><div class="size-presets" role="group" aria-label="常用画幅"><button type="button" class="size-chip" data-ratio="1:1">1:1</button><button type="button" class="size-chip" data-ratio="16:9">16:9</button><button type="button" class="size-chip" data-ratio="9:16">9:16</button><button type="button" class="size-chip" data-ratio="4:5">4:5</button><label class="size-lock"><input type="checkbox" id="lockRatio">锁比例</label></div><p class="size-tip">每边 16–4096 px；可选常用画幅或锁定比例。</p><p id="exportSize"></p><div class="export-actions"><button type="button" id="copyExport" class="btn">复制图片</button><button type="submit" id="save" class="btn primary"><i data-i="download"></i>下载图片</button></div></form></dialog>
-<script defer src="./scripts/app.js?v=27"></script>
-<script defer src="./scripts/ui-themes.js?v=27"></script>
-<script defer src="./scripts/sub-studios.js?v=27"></script>
+<script defer src="./scripts/app.js?v=28"></script>
+<script defer src="./scripts/ui-themes.js?v=28"></script>
+<script defer src="./scripts/sub-studios.js?v=28"></script>
 </body></html>
 <!-- （注：内容由AI生成） -->

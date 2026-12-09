@@ -18,7 +18,7 @@ class BootPerformanceTests(unittest.TestCase):
             INDEX,
             re.IGNORECASE,
         )
-        self.assertEqual(styles, ["./styles/chroma.css?v=27"])
+        self.assertEqual(styles, ["./styles/chroma.css?v=28"])
 
     def test_saved_skin_is_chosen_before_the_base_stylesheet(self):
         choose = INDEX.index("localStorage.getItem('chroma-ui-style')")
@@ -39,6 +39,11 @@ class BootPerformanceTests(unittest.TestCase):
         self.assertIn("requestIdleCallback", APP)
         self.assertIn('rel="preload" href="./scripts/app.js', INDEX)
 
+    def test_photo_converter_is_loaded_only_on_demand(self):
+        for name in ("pixel-convert.js", "pixel-presets.js"):
+            self.assertNotIn(name, INDEX)
+            self.assertIn(name, APP)
+
     def test_service_worker_does_not_prefetch_optional_assets(self):
         core = SW.split("const CORE_ASSETS = [", 1)[1].split("];", 1)[0]
         for optional in (
@@ -46,6 +51,8 @@ class BootPerformanceTests(unittest.TestCase):
             "styles/tokens-native.css",
             "styles/ui-editorial.css",
             "scripts/grid-detect.js",
+            "scripts/pixel-convert.js",
+            "scripts/pixel-presets.js",
             "scripts/gpu-remap.js",
             "assets/demo.webp",
         ):

@@ -1283,3 +1283,124 @@ html[data-theme="dark"] .theme-switch .theme-moon { display: none; }
 html[data-theme="dark"] .theme-switch .theme-sun { display: block; }
 .workspaces .theme-switch { height: 30px; min-height: 30px; padding: 0 10px; background: var(--studio-white); border-color: var(--studio-line); color: var(--studio-ink); }
 .workspaces .theme-switch:hover { background: var(--studio-paper); border-color: var(--studio-line); color: var(--studio-ink); }
+
+/* Pixel Studio · native form controls and a side-by-side contact sheet. */
+/* On the game skin's mid-tone wood, muted text alone lacks contrast. */
+html[data-ui="btd6"] :is(#ptPresetsDialog, #ptStudio .ptPhotoGroup) {
+  --pt-caption-ink: color-mix(in srgb, var(--studio-muted) 36%, var(--studio-ink));
+}
+#ptStudio #ptPhotoHint { color: var(--pt-caption-ink, var(--studio-muted)); line-height: var(--cc-leading-body); }
+#ptStudio .ptEffects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: var(--cc-space-6);
+}
+#ptStudio .ptEffectCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-space-6);
+  min-block-size: var(--cc-tap);
+  padding-inline: var(--cc-space-10);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--cc-radius-tile);
+  color: var(--studio-ink);
+  font: 500 var(--cc-text-body)/var(--cc-leading-body) var(--studio-font);
+  cursor: pointer;
+}
+#ptStudio .ptEffectCheck input { flex: none; margin: 0; }
+#ptStudio .ptEffectCheck:has(input:disabled) { color: var(--pt-caption-ink, var(--studio-muted)); cursor: default; }
+#ptStudio .ptEffectCheck:has(input:checked:not(:disabled)) { border-color: currentColor; }
+#ptStudio :is(#ptPhotoSize, #ptPresetsOpen) { min-block-size: var(--cc-tap); }
+#ptStudio #ptPhotoSize { min-inline-size: 0; inline-size: 100%; }
+
+#ptPresetsDialog {
+  box-sizing: border-box;
+  inline-size: min(46rem, calc(100% - var(--cc-space-24)));
+  max-block-size: calc(100vh - var(--cc-space-24));
+  max-block-size: calc(100dvh - var(--cc-space-24));
+  padding: 0;
+  overflow: hidden;
+}
+#ptPresetsDialog[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+#ptPresetsDialog .ptPresetHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cc-space-6) var(--cc-space-12);
+  padding: var(--cc-panel-padding);
+  border-bottom: 1px solid var(--studio-line);
+}
+#ptPresetsTitle {
+  margin: 0;
+  color: var(--studio-ink);
+  font: 650 var(--cc-text-row)/1.35 var(--studio-font);
+}
+#ptPresetsDialog #ptPresetsClose {
+  inline-size: auto;
+  min-block-size: var(--cc-tap);
+  margin: 0;
+  padding-inline: var(--cc-space-14);
+}
+#ptPresetsDialog :is(#ptPresetsHelp, #ptPresetsStatus) {
+  margin: 0;
+  color: var(--pt-caption-ink, var(--studio-muted));
+  font: 400 var(--cc-text-body)/var(--cc-leading-body) var(--studio-font);
+}
+#ptPresetsHelp { grid-column: 1 / -1; }
+#ptPresetsStatus:not(:empty) { padding: var(--cc-space-10) var(--cc-panel-padding) 0; }
+#ptPresetsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--cc-space-12);
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--cc-panel-padding);
+  scroll-padding: var(--cc-space-10);
+}
+#ptPresetsGrid > button {
+  display: grid;
+  align-content: start;
+  gap: var(--cc-space-6);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--cc-space-10);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--cc-radius-tile);
+  background: var(--studio-white);
+  color: var(--studio-ink);
+  text-align: start;
+  font-family: var(--studio-font);
+  cursor: pointer;
+}
+#ptPresetsGrid > button:disabled { cursor: default; }
+#ptPresetsGrid > button:is(:hover:not(:disabled), [aria-pressed="true"]) { border-color: currentColor; }
+#ptPresetsGrid > button[aria-pressed="true"] strong::after { content: " ✓" / ""; }
+#ptPresetsGrid :is(canvas, img) {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(5rem, 17vh, 9rem);
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: var(--studio-artboard);
+  background-image: repeating-conic-gradient(transparent 0% 25%, color-mix(in srgb, var(--studio-artboard), var(--studio-ink) 9%) 0% 50%);
+  background-size: var(--cc-space-16) var(--cc-space-16);
+}
+#ptPresetsGrid :is(strong, small) { display: block; white-space: normal; overflow-wrap: anywhere; }
+#ptPresetsGrid strong { font: 650 var(--cc-text-button)/1.4 var(--studio-font); }
+#ptPresetsGrid small { color: var(--pt-caption-ink, var(--studio-muted)); font: 400 var(--cc-text-body)/var(--cc-leading-body) var(--studio-font); }
+#ptPresetsDialog button:focus-visible, #ptStudio :is(#ptPresetsOpen, #ptPhotoSize):focus-visible,
+#ptStudio .ptEffectCheck:has(input:focus-visible) { outline: var(--cc-space-2) solid var(--studio-ink); outline-offset: var(--cc-space-2); }
+
+@media (max-width: 38rem) {
+  #ptPresetsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cc-space-10); }
+}
+@media (max-width: 20rem), (max-height: 24rem) {
+  #ptPresetsDialog { overflow: auto; overscroll-behavior: contain; }
+  #ptPresetsDialog[open] { display: block; }
+  #ptPresetsGrid { overflow: visible; }
+}
+@media (max-width: 20rem) {
+  #ptPresetsGrid { grid-template-columns: minmax(0, 1fr); }
+}
